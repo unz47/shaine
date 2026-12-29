@@ -1,0 +1,3 @@
+import "../common.js"; import {createApp,h,ref} from "vue"; const S={"shaine":"probe","shaine-contrast":"off"}; const n=ref("保存"); (window as any).rerender=()=>{n.value="更新後"}; const t=(s:string)=>()=>s;
+import "vuetify/styles"; import {createVuetify} from "vuetify"; import {VBtn,VTextField,VCard,VApp} from "vuetify/components";
+createApp({render:()=>h(VApp,null,()=>[h(VBtn,{id:"b",color:"primary",...S},()=>n.value),h(VBtn,{id:"bl",color:"primary",loading:true,...S},t("読込")),h(VTextField,{id:"i",modelValue:"abc",label:"名",...S}),h(VTextField,{id:"ie",modelValue:"abc",label:"名",error:true,errorMessages:["誤り"],...S}),h(VCard,{id:"c",border:true,...S},t("カード"))])}).use(createVuetify()).mount("#app");

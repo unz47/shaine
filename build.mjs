@@ -1,0 +1,13 @@
+import { copyFileSync, mkdirSync } from "node:fs"; import { build } from "esbuild"; import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+mkdirSync("dist", { recursive: true });
+const src = readdirSync("shaders").filter(f => f.endsWith(".glsl")).map(f => readFileSync("shaders/" + f, "utf8"));
+writeFileSync("dist/shaders.js", "// shaders/*.glsl  (generated)\nexport default [\n" + src.map(s => "`" + s.replace(/[`\\$]/g, "\\$&") + "`").join(",\n") + "\n];\n");
+writeFileSync("dist/guide.js", "// AI_GUIDE.md  (generated)\nexport default " + JSON.stringify(readFileSync("AI_GUIDE.md", "utf8")) + ";\n");
+await build({ entryPoints: ["src/shaine.ts"], outfile: "dist/shaine.js", format: "esm", target: "es2022" });
+if (process.argv.includes("--demo"))
+  await build({ entryPoints: ["demo/libs.tsx"], outfile: "demo/libs.js", bundle: true, minify: true, format: "esm", target: "es2022", define: { "process.env.NODE_ENV": '"production"', ngDevMode: "false" }, legalComments: "none" });
+writeFileSync("dist/shaders.d.ts", "declare const shaders: string[];\nexport default shaders;\n");
+if (process.argv.includes("--demo")) {
+  mkdirSync("site", { recursive: true });
+  for (const f of ["demo/index.html", "demo/app.js", "demo/i18n.js", "demo/libs.js", "demo/material.css", "demo/licenses.txt", "dist/shaine.js", "dist/shaders.js", "dist/guide.js"]) copyFileSync(f, "site/" + f.split("/")[1]);
+}

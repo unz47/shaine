@@ -1,0 +1,3 @@
+import "../common.js"; import {createApp,h,ref} from "vue"; const S={"shaine":"probe","shaine-contrast":"off"}; const n=ref("保存"); (window as any).rerender=()=>{n.value="更新後"}; const t=(s:string)=>()=>s;
+import "element-plus/dist/index.css"; import {ElButton,ElInput,ElCard,ElForm,ElFormItem} from "element-plus";
+createApp({render:()=>h("div",[h(ElButton,{id:"b",type:"primary",...S},t(n.value)),h(ElButton,{id:"bl",type:"primary",loading:true,...S},t("読込")),h(ElInput,{id:"i",modelValue:"abc",...S}),h(ElForm,null,()=>h(ElFormItem,{error:"誤り"},()=>h(ElInput,{id:"ie",modelValue:"abc",...S}))),h(ElCard,{id:"c",...S},t("カード"))])}).mount("#app");

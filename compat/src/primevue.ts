@@ -1,0 +1,3 @@
+import "../common.js"; import {createApp,h,ref} from "vue"; const S={"shaine":"probe","shaine-contrast":"off"}; const n=ref("保存"); (window as any).rerender=()=>{n.value="更新後"}; const t=(s:string)=>()=>s;
+import PV from "primevue/config"; import Aura from "@primeuix/themes/aura"; import Button from "primevue/button"; import InputText from "primevue/inputtext"; import Card from "primevue/card";
+createApp({render:()=>h("div",[h(Button,{id:"b",label:n.value,...S}),h(Button,{id:"bl",label:"読込",loading:true,...S}),h(InputText,{id:"i",modelValue:"abc",...S}),h(InputText,{id:"ie",invalid:true,modelValue:"abc",...S}),h(Card,{id:"c",...S},{content:t("カード")})])}).use(PV,{theme:{preset:Aura}}).mount("#app");

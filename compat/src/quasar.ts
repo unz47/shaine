@@ -1,0 +1,3 @@
+import "../common.js"; import {createApp,h,ref} from "vue"; const S={"shaine":"probe","shaine-contrast":"off"}; const n=ref("保存"); (window as any).rerender=()=>{n.value="更新後"}; const t=(s:string)=>()=>s;
+import "quasar/dist/quasar.css"; import {Quasar,QBtn,QInput,QCard} from "quasar";
+createApp({render:()=>h("div",[h(QBtn,{id:"b",color:"primary",...S},()=>n.value),h(QBtn,{id:"bl",color:"primary",loading:true,...S},()=>"読込"),h(QInput,{"data-t":"i",outlined:true,modelValue:"abc",...S}),h(QInput,{"data-t":"ie",outlined:true,error:true,errorMessage:"誤り",modelValue:"abc",...S}),h(QCard,{id:"c",...S},()=>"カード")])}).use(Quasar,{}).mount("#app");

@@ -1,0 +1,4 @@
+@import "tailwindcss" source(none); @source "./ui"; 
+:root{--background:#fff;--foreground:#111;--card:#fff;--card-foreground:#111;--primary:#181818;--primary-foreground:#fafafa;--border:#ddd;--input:#ddd;--ring:#888;--destructive:#d22}
+@theme inline{--color-background:var(--background);--color-foreground:var(--foreground);--color-card:var(--card);--color-card-foreground:var(--card-foreground);--color-primary:var(--primary);--color-primary-foreground:var(--primary-foreground);--color-border:var(--border);--color-input:var(--input);--color-ring:var(--ring);--color-destructive:var(--destructive)}
+@layer base{*{@apply border-border}}

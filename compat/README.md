@@ -1,0 +1,1 @@
+Real components from 19 libraries, painted with a test shader and checked by color. The packages are only used for testing and are not part of `shaine`. Some (such as PrimeNG and PrimeVue) have their own license terms. `ui/` holds three components from shadcn/ui (MIT, see `ui/LICENSE.md`).

@@ -1,0 +1,94 @@
+# Shaine
+
+*shader + shine*
+
+**Put a GLSL shader on any UI component, from any UI library, with one attribute.**
+
+![One shader on Angular Material, Ant Design and MUI](docs/shaine.gif)
+
+```html
+<button mat-flat-button shaine="ink">Save</button>
+```
+
+[Live demo](https://unz47.github.io/shaine/) · [Guide for AI agents](AI_GUIDE.md) · [日本語](README.ja.md)
+
+> Experimental (0.x). Tested in Chromium only so far. Safari and Firefox reports are very welcome.
+
+## Why
+
+- **Works with the library you have.** Shaine finds the painted surface of a component by itself, also inside open shadow roots.
+- **States are inputs.** Hover, focus, press, loading, error and disabled reach every shader under the same names.
+- **Made for AI-written UI.** One file per shader, one short guide, and compile errors with line numbers so an agent can fix its own work.
+- **Text stays readable.** Colors are corrected towards 4.5:1 contrast with the text.
+- **Light on the page.** One WebGL context for everything, and no drawing while nothing moves.
+
+## Quick start
+
+```sh
+npm i shaine
+```
+
+```js
+import { shaine } from "shaine";
+import shaders from "shaine/shaders";
+
+shaders.forEach(s => shaine.register(s));
+shaine.start();
+```
+
+Bundled shaders: `aurora`, `contour`, `halftone`, `ink`, `water`, `weave`.
+
+```html
+<button shaine="ink" shaine-spread="1.4" style="--shaine-color: #ff8a5c">Send</button>
+```
+
+| | |
+|---|---|
+| React | `<Button shaine={name}>` (add `import "shaine/react"` once for the types) |
+| Vue | `<v-btn :shaine="name">` |
+| Angular | `<button mat-button shaine="ink">`, or `[attr.shaine]="name"` for a variable |
+
+`data-shaine="ink"` does the same. Use it with **Chakra UI, HeroUI and Fluent UI**, which drop attributes without `data-` on some components, or when you need valid HTML.
+
+## Write your own
+
+```js
+shaine.register(`
+// @name ember
+// @description Glows like embers
+vec4 surface(vec2 uv) {
+  float n = fbm(uv * uResolution / 40. + uTime * .5);
+  return vec4(mix(uColor, uDanger, uError), n * max(uHover, uLoading));
+}`);
+```
+
+Or hand [AI_GUIDE.md](AI_GUIDE.md) to your coding agent and describe the texture.
+
+## Tested libraries
+
+| | |
+|---|---|
+| React | shadcn/ui, MUI, Ant Design, Mantine, Chakra UI, HeroUI, Fluent UI |
+| Angular | Angular Material, PrimeNG, NG-ZORRO, Taiga UI |
+| Vue | Vuetify, PrimeVue, Element Plus, Quasar |
+| Any framework | Ionic, Bootstrap, daisyUI, Web Awesome |
+
+Each is tested with its real button, input and card in [`compat/`](compat).
+
+## Limits
+
+- It paints behind the content (or blends over plain inputs). It cannot distort text or images.
+- Closed shadow roots are out of reach.
+- Shaders run on the visitor's GPU. A heavy one can stall it, so do not run GLSL from people you do not trust.
+- Without WebGL2, components keep their normal look.
+
+## Development
+
+```sh
+npm install && npm run build
+npm run demo                                  # then serve site/
+npm --prefix compat ci --legacy-peer-deps     # once, for the tests
+npm run test:compat                           # needs Python with playwright and pillow
+```
+
+MIT

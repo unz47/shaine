@@ -1,0 +1,4 @@
+import "../common.js"; import * as React from "react"; import { createRoot } from "react-dom/client"; const S={"shaine":"probe","shaine-contrast":"off"} as any;
+const go=(F:any)=>{const A=()=>{const[n,s]=React.useState("保存");React.useEffect(()=>{(window as any).rerender=()=>s("更新後");},[]);return <F n={n}/>};createRoot(document.getElementById("app")!).render(<A/>)};
+import {Button,Input,Field,Card,FluentProvider,webLightTheme} from "@fluentui/react-components";
+go(({n}:any)=><FluentProvider theme={webLightTheme}><Button id="b" appearance="primary" {...S}>{n}</Button><Button id="bl" appearance="primary" aria-busy {...S}>読込</Button><Input root={{"data-t":"i",...S} as any} defaultValue="abc"/><Field validationMessage="誤り" validationState="error"><Input root={{"data-t":"ie",...S} as any} defaultValue="abc"/></Field><Card id="c" {...S}>カード</Card></FluentProvider>);

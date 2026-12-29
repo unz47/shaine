@@ -1,0 +1,1 @@
+{"compilerOptions":{"target":"ES2022","module":"ESNext","moduleResolution":"bundler","lib":["ES2023","DOM","DOM.Iterable"],"strict":true,"experimentalDecorators":true,"useDefineForClassFields":false,"jsx":"react-jsx","declaration":true,"emitDeclarationOnly":true,"rootDir":"src","outDir":"dist","skipLibCheck":true},"files":["src/shaine.ts"]}

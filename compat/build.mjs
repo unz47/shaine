@@ -1,0 +1,8 @@
+import {build} from "esbuild"; import {readdirSync,readFileSync,writeFileSync} from "node:fs";
+// ATTR=data rewrites shaine="..." to data-shaine="...", so both forms are tested
+const form={name:"form",setup(b){if(process.env.ATTR==="data")b.onLoad({filter:/compat[\\/]src[\\/]/},a=>({contents:readFileSync(a.path,"utf8").replace(/(?<=[ "])shaine(?=[="-])/g,"data-shaine"),loader:a.path.endsWith("x")?"tsx":"ts"}))}};
+const css={shadcn:"tw-shadcn",daisyui:"tw-daisy",heroui:"tw-hero"};
+for(const f of readdirSync("src")){const n=f.split(".")[0];
+ try{await build({entryPoints:["src/"+f],outfile:`out/${n}.js`,bundle:true,format:"esm",target:"es2022",jsx:"automatic",alias:{cn:"./cn.ts"},loader:{".woff2":"dataurl",".woff":"dataurl",".ttf":"dataurl",".svg":"dataurl",".eot":"empty"},define:{"process.env.NODE_ENV":'"production"',__VUE_OPTIONS_API__:"true",__VUE_PROD_DEVTOOLS__:"false",__VUE_PROD_HYDRATION_MISMATCH_DETAILS__:"false"},tsconfigRaw:{compilerOptions:{experimentalDecorators:true,useDefineForClassFields:false}},conditions:/heroui|vuetify/.test(n)?[]:["style"],banner:{js:"globalThis.process??={env:{}};"},plugins:[form],logLevel:"silent"})}
+ catch(e){console.log("BUILD FAIL",n,e.errors?.slice(0,3).map(x=>x.text).join(" | "))}
+ writeFileSync(`out/${n}.html`,`<!doctype html><meta charset=utf8>${css[n]?`<link rel=stylesheet href=${css[n]}.css>`:""}<link rel=stylesheet href=${n}.css><style>#app{padding:20px;width:520px}#app>*{margin-bottom:14px}body{overflow:auto!important;position:static!important;height:auto!important}</style><div id=app></div><script type=module src=${n}.js></script>`)}

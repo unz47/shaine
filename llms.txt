@@ -1,0 +1,7 @@
+# Shaine (npm: shaine)
+
+> Put GLSL shaders on any UI component, from any UI library, with one attribute: shaine="name". No dependencies. WebGL2.
+
+- [AI guide](https://raw.githubusercontent.com/unz47/shaine/main/AI_GUIDE.md): how to write and apply a shader. Read this first
+- [Bundled shaders](https://github.com/unz47/shaine/tree/main/shaders): aurora, contour, halftone, ink, water, weave
+- [README](https://raw.githubusercontent.com/unz47/shaine/main/README.md): setup and limits
