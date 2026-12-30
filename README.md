@@ -2,6 +2,8 @@
 
 *shader + shine*
 
+[![CI](https://github.com/unz47/shaine/actions/workflows/ci.yml/badge.svg)](https://github.com/unz47/shaine/actions/workflows/ci.yml)
+
 **Put a GLSL shader on any UI component, from any UI library, with one attribute.**
 
 ![One shader on Angular Material, Ant Design and MUI](docs/shaine.gif)
