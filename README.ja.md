@@ -17,12 +17,12 @@ Reactなら`<Button shaine={name}>`と書けます。Chakra UI、HeroUI、Fluent
 > 実験版（0.x）です。動作確認はChromiumのみで、SafariとFirefoxは未検証です。
 
 ```sh
-npm i shaine
+npm i @unz47/shaine
 ```
 
 ```js
-import { shaine } from "shaine";
-import shaders from "shaine/shaders";
+import { shaine } from "@unz47/shaine";
+import shaders from "@unz47/shaine/shaders";
 
 shaders.forEach(s => shaine.register(s));
 shaine.start();

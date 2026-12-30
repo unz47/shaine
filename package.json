@@ -1,5 +1,5 @@
 {
-  "name": "shaine",
+  "name": "@unz47/shaine",
   "version": "0.1.0",
   "description": "Put GLSL shaders on any UI component, from any UI library, with one attribute.",
   "scripts": {
@@ -73,5 +73,8 @@
     "AI_GUIDE.md",
     "llms.txt",
     "types"
-  ]
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
 }

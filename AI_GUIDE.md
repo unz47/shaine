@@ -56,7 +56,7 @@ Contrast with the text is protected automatically: colors are darkened under lig
 ```
 
 - Put the attribute on the library's own component tag. Shaine finds the painted surface, also inside open shadow roots.
-- React: `shaine={name}` (types: `import "shaine/react"`). Vue: `:shaine="name"`. Angular: `[attr.shaine]="name"` for a variable.
+- React: `shaine={name}` (types: `import "@unz47/shaine/react"`). Vue: `:shaine="name"`. Angular: `[attr.shaine]="name"` for a variable.
 - With Chakra UI, HeroUI and Fluent UI always write `data-shaine="..."` (and `data-shaine-target` etc.): they drop attributes without `data-`. The `data-` form works everywhere.
 - Only if it lands on the wrong element, set `shaine-target` to an inner selector.
 - A library's own `loading` and `error` props reach `uLoading` and `uError`. Where there is none, set `aria-busy="true"` or `aria-invalid="true"`.
@@ -64,7 +64,7 @@ Contrast with the text is protected automatically: colors are darkened under lig
 - Tested (button, input, card): shadcn/ui, MUI, Ant Design, Mantine, Chakra UI, HeroUI, Fluent UI, Angular Material, PrimeNG, NG-ZORRO, Taiga UI, Ionic, Vuetify, PrimeVue, Element Plus, Quasar, Bootstrap, daisyUI, Web Awesome.
 
 ```js
-import { shaine } from "shaine";
+import { shaine } from "@unz47/shaine";
 shaine.register(glsl);   // { ok, errors: [{ line, message }], info }
 shaine.start();          // then just add or remove attributes
 shaine.catalog();        // registered shaders and their parameters

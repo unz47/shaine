@@ -88,8 +88,8 @@ demo-mui .MuiButton-root{background:#7a1f3d}demo-mui .MuiButton-root:hover{backg
 
 <style>#use pre{background:#fff;border-radius:10px;padding:18px;font-size:14px;line-height:1.7}#use{background:var(--field)}#use .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}@media(max-width:820px){#use .two{grid-template-columns:minmax(0,1fr)}}</style>
 <section class="band" id="use"><h2>Two calls to set up, one attribute to apply</h2>
-<div class="two"><pre><code>import { shaine } from "shaine";
-import shaders from "shaine/shaders";
+<div class="two"><pre><code>import { shaine } from "@unz47/shaine";
+import shaders from "@unz47/shaine/shaders";
 
 shaders.forEach(s =&gt; shaine.register(s));
 shaine.start();</code></pre>

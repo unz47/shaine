@@ -1,4 +1,4 @@
-# Shaine (npm: shaine)
+# Shaine (npm: @unz47/shaine)
 
 > Put GLSL shaders on any UI component, from any UI library, with one attribute: shaine="name". No dependencies. WebGL2.
 

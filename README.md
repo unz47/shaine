@@ -27,12 +27,12 @@
 ## Quick start
 
 ```sh
-npm i shaine
+npm i @unz47/shaine
 ```
 
 ```js
-import { shaine } from "shaine";
-import shaders from "shaine/shaders";
+import { shaine } from "@unz47/shaine";
+import shaders from "@unz47/shaine/shaders";
 
 shaders.forEach(s => shaine.register(s));
 shaine.start();
@@ -46,7 +46,7 @@ Bundled shaders: `aurora`, `contour`, `halftone`, `ink`, `water`, `weave`.
 
 | | |
 |---|---|
-| React | `<Button shaine={name}>` (add `import "shaine/react"` once for the types) |
+| React | `<Button shaine={name}>` (add `import "@unz47/shaine/react"` once for the types) |
 | Vue | `<v-btn :shaine="name">` |
 | Angular | `<button mat-button shaine="ink">`, or `[attr.shaine]="name"` for a variable |
 
