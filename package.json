@@ -1,6 +1,6 @@
 {
   "name": "@unz47/shaine",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Put GLSL shaders on any UI component, from any UI library, with one attribute.",
   "scripts": {
     "build": "node build.mjs && tsc -p .",

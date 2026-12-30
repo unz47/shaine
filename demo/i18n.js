@@ -49,7 +49,8 @@ const ja = {
  "Usage limit reached. Try again in a while": "利用上限に達しました。少し待ってから試してください",
  "Could not reach the AI. Try again": "AIを呼び出せませんでした。もう一度試してください",
  "The UI libraries did not load. Reopen the page": "UIライブラリを読み込めませんでした。ページを開き直してください",
- "Part": "部品"
+ "Part": "部品",
+ "Third-party licenses": "使用ライブラリのライセンス"
 };
 let lang = "en";
 try { lang = localStorage.getItem("shaine-lang") ?? (navigator.language.startsWith("ja") ? "ja" : "en"); } catch { /* storage may be blocked */ }
