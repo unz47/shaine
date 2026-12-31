@@ -1,6 +1,7 @@
 // @name marble
 // @description Polished marble with soft veins
 // @animate active
+// @press click
 vec4 surface(vec2 uv) {
   vec2 px = uv * uResolution;
   float near = smoothstep(100., 0., distance(px, uPointer * uResolution)) * uHover;

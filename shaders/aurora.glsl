@@ -1,6 +1,7 @@
 // @name aurora
 // @description Silky bands of light drifting slowly. For hero buttons and cards
 // @animate always
+// @press ripple
 // @param strength 0.75 0 1 light intensity
 // @param scale 1.0 0.3 3 band detail
 vec4 surface(vec2 uv) {

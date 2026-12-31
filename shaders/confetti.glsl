@@ -1,6 +1,7 @@
 // @name confetti
 // @description Paper confetti. A press throws it outward
 // @animate active
+// @press none
 vec4 surface(vec2 uv) {
   vec2 px = uv * uResolution;
   vec2 d = px - uTap.xy * uResolution; float age = uTap.z;

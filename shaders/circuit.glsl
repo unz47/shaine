@@ -1,6 +1,7 @@
 // @name circuit
 // @description Signals running along circuit traces
 // @animate active
+// @press click
 vec4 surface(vec2 uv) {
   vec2 px = uv * uResolution;
   float near = smoothstep(90., 0., distance(px, uPointer * uResolution)) * uHover;
@@ -10,6 +11,7 @@ vec4 surface(vec2 uv) {
   float cross1 = step(.72, r), d = mix(bend, plus, cross1), trace = smoothstep(.1, .05, d);
   float pad = smoothstep(.24, .18, length(f)) * step(.86, r);
   float sig = smoothstep(.55, 1., sin(noise(px / 40. + uSeed) * 18. - uTime * 5.)) * max(uLoading, near);
+  sig = max(sig, smoothstep(30., 0., abs(distance(px, uTap.xy * uResolution) - uTap.z * 230.)) * exp(-uTap.z * 1.5)); // press: a pulse runs out along the traces
   float cut = step(.6, hash(id + 5.)) * uError;
   vec3 col = mix(uColor, uDanger, uError);
   return vec4(col, max(trace, pad) * (.32 + .6 * sig + .3 * uError) * (1. - cut));

@@ -1,6 +1,7 @@
 // @name ember
 // @description Embers breathing under ash
 // @animate always
+// @press ripple
 vec4 surface(vec2 uv) {
   vec2 p = uv * uResolution / 32.;
   float ash = fbm(p + vec2(0., uTime * .25));

@@ -1,6 +1,7 @@
 // @name bubbles
 // @description Bubbles rising through a drink. They pop under the pointer
 // @animate always
+// @press ripple
 vec4 surface(vec2 uv) {
   vec2 px = uv * uResolution;
   float a = 0.;

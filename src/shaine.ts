@@ -11,10 +11,13 @@
  */
 
 export type Animate = "active" | "always";
+/** How the surface answers a press: soft, liquid, hard, or not at all. */
+export type Press = "dent" | "ripple" | "click" | "none";
+const PRESS: Press[] = ["none", "dent", "ripple", "click"];
 export interface Param { name: string; default: number; min: number; max: number; description: string }
 /** A state of your own: u<Name> eases to 1 while the component matches the selector. */
 export interface CustomState { name: string; selector: string }
-export interface ShaderInfo { name: string; description: string; animate: Animate; params: Param[]; states: CustomState[]; source: string }
+export interface ShaderInfo { name: string; description: string; animate: Animate; press: Press; params: Param[]; states: CustomState[]; source: string }
 export interface CheckResult { ok: boolean; errors: { line: number; message: string }[]; info: ShaderInfo }
 export type State = "hover" | "focus" | "press" | "loading" | "error" | "disabled";
 
@@ -55,7 +58,7 @@ uniform vec2 uPointer;      // pointer, 0..1, origin top left
 uniform vec3 uTap;          // xy = last press (0..1), z = seconds since
 uniform float uHover, uFocus, uPress, uLoading, uError, uDisabled;
 uniform vec3 uColor, uDanger, uInk, uBase;
-uniform float uGuard;
+uniform float uGuard, uPush, uFeel;
 out vec4 shaineOut;
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
@@ -79,7 +82,25 @@ vec3 shaineLegible(vec3 c){
 }
 void main(){
   vec2 uv = gl_FragCoord.xy / (uResolution * uDpr); uv.y = 1. - uv.y;
-  vec4 c = clamp(surface(uv), 0., 1.);
+  // Press: bend the texture itself around the pressed point, then add a little light
+  vec2 at = uv * uResolution, d = at - uTap.xy * uResolution; float r = length(d) + .01, age = uTap.z, lit = 0.;
+  if (uFeel > 2.5) { // click: the whole face drops a step, a thin fast ring runs outward
+    at += (at - .5 * uResolution) * .07 * uPush;
+    float ring = exp(-pow(abs(r - age * 420.) / 7., 2.)) * exp(-age * 6.);
+    at += d / r * ring * 5.;
+    lit = ring * .5 + smoothstep(7., 0., edge(uv)) * max(uPush, 0.) * .4;
+  } else if (uFeel > 1.5) { // ripple: waves travel out and refract what is under them
+    float far = r - age * 210., w = exp(-far * far / 900.) * exp(-age * 2.1);
+    at += d / r * sin(far / 6.) * w * 9.;
+    lit = max(cos(far / 6.), 0.) * w * .45;
+  } else if (uFeel > .5) { // dent: sinks under the finger and springs back
+    float s = clamp(uResolution.y * .75, 26., 70.), k = exp(-r * r / (s * s));
+    at += d * k * uPush * 1.1;
+    lit = (k * .22 + exp(-pow(abs(r - s * 1.15) / (s * .22), 2.)) * .2) * uPush;
+  }
+  vec4 c = clamp(surface(at / uResolution), 0., 1.);
+  float add = clamp(lit, 0., 1.) * (1. - c.a), all = c.a + add;
+  if (all > 0.) c = vec4(mix(c.rgb, mix(uColor, uDanger, uError), add / all), all);
   if (uGuard > .5) c.rgb = shaineLegible(c.rgb);
   c.a *= 1. - .7 * uDisabled;
   shaineOut = vec4(c.rgb * c.a, c.a);
@@ -100,6 +121,7 @@ export function parse(source: string): ShaderInfo {
     name: tag("name") ?? "untitled",
     description: tag("description") ?? "",
     animate: tag("animate") === "always" ? "always" : "active",
+    press: PRESS.includes(tag("press") as Press) ? tag("press") as Press : "dent",
     params, states, source,
   };
 }
@@ -109,7 +131,7 @@ interface Inst {
   el: HTMLElement; surface: HTMLElement; canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D;
   shader: string; now: Record<string, number>; goal: Record<string, number>;
   pointer: [number, number]; aim: [number, number]; tap: [number, number]; tapAt: number;
-  visible: boolean; awake: boolean; seed: number; w: number; h: number; radius: number;
+  push: number; speed: number; visible: boolean; awake: boolean; seed: number; w: number; h: number; radius: number;
   colors: Record<"uColor" | "uDanger" | "uInk" | "uBase", number[]>; stop: () => void; read: () => void;
 }
 
@@ -283,7 +305,7 @@ export class Shaine {
     const i: Inst = {
       el, surface, canvas, ctx, shader: attr(el)!, now: zero(), goal: zero(),
       pointer: [.5, .5], aim: [.5, .5], tap: [.5, .5], tapAt: -1e4,
-      visible: !this.sight, awake: true, seed: Math.random() * 100, w: 0, h: 0, radius: 0,
+      push: 0, speed: 0, visible: !this.sight, awake: true, seed: Math.random() * 100, w: 0, h: 0, radius: 0,
       colors: { uColor: [0, 0, 0], uDanger: [0, 0, 0], uInk: [0, 0, 0], uBase: [0, 0, 0] }, stop: () => {}, read: () => {},
     };
 
@@ -301,7 +323,9 @@ export class Shaine {
     on("pointerenter", e => { i.aim = at(e); if (i.now.hover < .05) i.pointer = [...i.aim]; if (e.pointerType !== "touch") set("hover", true); });
     on("pointermove", e => { i.aim = at(e); this.wake(i); });
     on("pointerleave", () => { set("hover", false); set("press", false); });
-    on("pointerdown", e => { i.tap = at(e); i.tapAt = this.clock; set("press", true); });
+    // Pressing a button inside a card is not pressing the card
+    const inner = (e: Event) => { const b = (e.target as Element).closest?.("button,a,[shaine],[data-shaine]"); return surface.offsetHeight > 90 && !!b && b !== surface && surface.contains(b); };
+    on("pointerdown", e => { if (inner(e)) return; i.tap = at(e); i.tapAt = this.clock; set("press", true); });
     on("pointerup", () => set("press", false));
     on("pointercancel", () => set("press", false));
     on("keydown", e => {
@@ -458,6 +482,11 @@ export class Shaine {
       const d = i.aim[a] - i.pointer[a];
       if (Math.abs(d) < .002) i.pointer[a] = i.aim[a]; else { i.pointer[a] += d * k; moving = true; }
     }
+    // The press is a spring: quick down, a small overshoot on the way back. Short taps still get a full push
+    const goal = Math.max(i.goal.press, +(!calm && this.clock - i.tapAt < .1));
+    if (calm) { i.push = goal; i.speed = 0; }
+    else for (let n = 0, h = dt / 4; n < 4; n++) { i.speed += ((goal - i.push) * 520 - i.speed * 22) * h; i.push += i.speed * h; }
+    if (Math.abs(goal - i.push) + Math.abs(i.speed) * .02 > .004) moving = true; else { i.push = goal; i.speed = 0; }
     if (calm) return moving;
     const always = this.shaders.get(i.shader)?.info.animate === "always";
     return moving || active || always || this.clock - i.tapAt < 2;
@@ -483,6 +512,9 @@ export class Shaine {
     gl.uniform1f(u("uTime"), calm ? 0 : this.clock);
     gl.uniform1f(u("uSeed"), i.seed);
     gl.uniform1f(u("uRadius"), i.radius);
+    gl.uniform1f(u("uPush"), i.push);
+    const feel = PRESS.indexOf(attr(i.el, "-press") as Press);
+    gl.uniform1f(u("uFeel"), feel < 0 ? PRESS.indexOf(sh.info.press) : feel);
     // over an input, multiply/screen blending protects the text
     gl.uniform1f(u("uGuard"), attr(i.el, "-contrast") === "off" || VOID.has(i.surface.tagName) ? 0 : 1);
     gl.uniform2f(u("uPointer"), i.pointer[0], i.pointer[1]);

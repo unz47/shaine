@@ -1,6 +1,7 @@
 // @name stars
 // @description Stars that twinkle, with the odd bright glint
 // @animate always
+// @press ripple
 vec4 surface(vec2 uv) {
   vec2 px = uv * uResolution;
   float s = 0.;
@@ -14,6 +15,7 @@ vec4 surface(vec2 uv) {
   s = max(s, max(dot1, glint * step(.8, r)) * step(.4, r) * (.65 + .35 * sin(uTime * 1.6 + r * 40.)));
   }
   float near = smoothstep(90., 0., distance(px, uPointer * uResolution)) * uHover;
+  s *= 1. + 1.2 * smoothstep(40., 0., abs(distance(px, uTap.xy * uResolution) - uTap.z * 210.)) * exp(-uTap.z * 1.5); // press: a wave of light
   float haze = smoothstep(.45, .8, fbm(px / 40. + uSeed)) * (.16 + .45 * uError);
   vec3 col = mix(uColor, uDanger, uError);
   return vec4(col, max(s * (.7 + .3 * near), haze));

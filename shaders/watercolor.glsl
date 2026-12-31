@@ -1,6 +1,7 @@
 // @name watercolor
 // @description Watercolor washes with darker edges
 // @animate active
+// @press ripple
 vec4 surface(vec2 uv) {
   vec2 px = uv * uResolution;
   float near = smoothstep(80., 0., distance(px, uPointer * uResolution)) * uHover;

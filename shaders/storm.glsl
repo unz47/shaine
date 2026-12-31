@@ -1,6 +1,7 @@
 // @name storm
 // @description Storm clouds with slow lightning
 // @animate always
+// @press ripple
 vec4 surface(vec2 uv) {
   vec2 px = uv * uResolution;
   float cloud = smoothstep(.32, .8, fbm(px / 38. + uSeed + vec2(uTime * .12, 0.)));

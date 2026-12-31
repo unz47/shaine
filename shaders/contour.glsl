@@ -1,10 +1,11 @@
 // @name contour
 // @description Map contour lines. Quiet, stays out of the way. For inputs and lists
+// @press ripple
 // @param lines 7 3 16 number of lines
 // @param opacity 0.5 0 1 line opacity
 vec4 surface(vec2 uv) {
   vec2 px = uv * uResolution;
-  float hill = exp(-pow(distance(px, uPointer * uResolution) / 46., 2.)) * uHover * .35;
+  float hill = exp(-pow(abs(distance(px, uPointer * uResolution) / 46.), 2.)) * uHover * .35;
   float drift = uTime * (.12 * uHover + .1 * uFocus + .5 * uLoading);
   float h = fbm(px / 75. + uSeed + drift) + hill;
   h += uError * .07 * sin(px.x * .5 + uTime * 14.);

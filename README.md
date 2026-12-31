@@ -40,6 +40,8 @@ shaine.start();
 
 50 bundled shaders: `aurora`, `blueprint`, `brushed`, `bubbles`, `cascade`, `circuit`, `confetti`, `contour`, `ember`, `equalizer`, `foil`, `frost`, `glass`, `glitch`, `halftone`, `hatch`, `hex`, `holo`, `honey`, `ink`, `knit`, `lava`, `leather`, `liquid`, `magnet`, `marble`, `maze`, `neon`, `petals`, `pixel`, `plaid`, `prism`, `radar`, `rain`, `sand`, `scallop`, `shimmer`, `silk`, `smoke`, `snow`, `spotlight`, `stars`, `storm`, `stripes`, `velvet`, `vinyl`, `water`, `watercolor`, `weave`, `wood`.
 
+Every shader also has a press feel: the texture itself sinks, ripples or clicks where you press it. Change it with `shaine-press="dent | ripple | click | none"`.
+
 To ship only the ones you use, import them by name: `import { silk, rain } from "@unz47/shaine/shaders"`. A shader is compiled the first time it is drawn, so registering all of them is fine too.
 
 ```html

@@ -1,6 +1,7 @@
 // @name glitch
 // @description Signal glitches in horizontal slices
 // @animate active
+// @press click
 vec4 surface(vec2 uv) {
   vec2 px = uv * uResolution;
   float amount = .16 + .5 * uHover + .7 * uLoading + .6 * uError, a = 0.;

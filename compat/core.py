@@ -25,6 +25,18 @@ JS = r"""async () => {
   out.liveEdit = px().join() === "0,0,255,255";
   const e1 = S("x", "// @state bad [[", "0.,0.,0."), e2 = S("y", "// @state error .z", "0.,0.,0.");
   out.badSelector = !e1.ok && e1.errors[0].line === 2; out.reserved = !e2.ok;
+  // Press: a quick tap bends a plain gradient, then everything returns and rests
+  shaine.register("// @name g\nvec4 surface(vec2 uv){ return vec4(uv.x, uv.x, uv.x, 1.); }");
+  b.setAttribute("shaine", "g"); await wait(300);
+  const at = x => b.querySelector("canvas").getContext("2d").getImageData(x, 24, 1, 1).data[0], tap = async () => {
+    const q = b.getBoundingClientRect(), o = { clientX: q.left + 60, clientY: q.top + 24, pointerType: "touch" }, was = at(75); let most = 0;
+    b.dispatchEvent(new PointerEvent("pointerdown", o)); b.dispatchEvent(new PointerEvent("pointerup", o));
+    for (let k = 0; k < 12; k++) { await wait(25); most = Math.max(most, Math.abs(at(75) - was)); }
+    await wait(2600); const n = shaine.stats.frames; await wait(300);
+    return { most, back: Math.abs(at(75) - was) < 2 && shaine.stats.frames === n };
+  };
+  const soft = await tap(); out.pressBends = soft.most > 8; out.pressReturns = soft.back;
+  b.setAttribute("shaine-press", "none"); await wait(200); out.pressOff = (await tap()).most < 2; b.removeAttribute("shaine-press");
   // Shaders compile on first use, and every bundled one is valid
   const link = WebGL2RenderingContext.prototype.linkProgram; let made = 0;
   WebGL2RenderingContext.prototype.linkProgram = function (...a) { made++; return link.apply(this, a); };

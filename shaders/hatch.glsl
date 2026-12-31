@@ -1,6 +1,7 @@
 // @name hatch
 // @description Pencil hatching that gets denser where you point
 // @animate active
+// @press dent
 vec4 surface(vec2 uv) {
   vec2 px = uv * uResolution;
   float near = smoothstep(80., 0., distance(px, uPointer * uResolution)) * uHover;

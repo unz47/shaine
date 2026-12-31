@@ -65,10 +65,17 @@ $all("#kinds button").forEach((b, i, all) => {
   b.onclick = () => { all.forEach(x => x.setAttribute("aria-pressed", x === b)); [...$("grid").children].forEach(d => d.hidden = !!b.dataset.g && d.dataset.g !== b.dataset.g); };
 });
 
+// ---- press feel ----
+[["knit", "dent", "沈む", "布、革、雪など。指の下で沈んで、弾んで戻ります。"], ["liquid", "ripple", "広がる", "水、光、煙など。波が広がって、下の模様を揺らします。"], ["glass", "click", "返る", "石、金属、画面など。硬く、短く返ります。"]].forEach(([n, press, word, text]) => {
+  const d = document.createElement("div");
+  d.innerHTML = `<div class="panel"><button class="x">押してみる</button></div><p><b>${word}</b>${text}<br><code>shaine-press="${press}"</code></p>`;
+  dress(d.querySelector(".x"), looks.find(l => l[0] === n)); $("feel").append(d);
+});
+
 // Until someone touches it, a ghost pointer strolls over the button and the texture changes
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const ghost = (type, x, y) => { const r = big.getBoundingClientRect(); big.dispatchEvent(new PointerEvent(type, { clientX: r.left + r.width * x, clientY: r.top + r.height * y, pointerType: "mouse" })); };
-let inside = false;
+let inside = false, held = false;
 const stopGhost = e => { if (!e.isTrusted) return; touched = true; };
 big.addEventListener("pointerenter", stopGhost); big.addEventListener("pointerdown", stopGhost);
 const t0 = performance.now(); let lap = 0;
@@ -77,6 +84,8 @@ setInterval(() => {
   const t = (performance.now() - t0) / 1000;
   if (!inside) { ghost("pointerenter", .5, .5); inside = true; }
   ghost("pointermove", .5 + .36 * Math.sin(t * .8), .5 + .28 * Math.sin(t * 1.3));
+  const beat = t % 4;
+  if (beat > 2 && beat < 2.2 && !held) { held = true; ghost("pointerdown", .5 + .36 * Math.sin(t * .8), .5 + .28 * Math.sin(t * 1.3)); setTimeout(() => { held = false; ghost("pointerup", .5, .5); }, 260); }
   if (Math.floor(t / 4) > lap) { lap = Math.floor(t / 4); pick((now + 1) % looks.length); }
 }, 60);
 

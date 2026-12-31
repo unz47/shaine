@@ -1,6 +1,7 @@
 // @name water
 // @description A net of light on water. Pressing makes ripples
 // @animate always
+// @press ripple
 // @param calm 0.5 0 1 stillness
 vec4 surface(vec2 uv) {
   vec2 px = uv * uResolution;

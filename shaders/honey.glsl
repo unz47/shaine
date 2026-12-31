@@ -1,6 +1,7 @@
 // @name honey
 // @description Honey dripping from the top edge
 // @animate active
+// @press dent
 vec4 surface(vec2 uv){
   vec2 px=uv*uResolution; float n=noise(vec2(px.x/19.+uSeed,uTime*.15))+.5*noise(vec2(px.x/8.,uSeed));
   float len=uResolution.y*(.12+.3*n*(.5+.9*uHover)+uLoading*(.25+.25*sin(uTime*1.6+px.x/30.)));
