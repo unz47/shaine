@@ -24,6 +24,6 @@ if (process.argv.includes("--demo")) {
 writeFileSync("dist/shaders.d.ts", names.map(n => `export declare const ${n}: string;\n`).join("") + "declare const shaders: string[];\nexport default shaders;\n");
 if (process.argv.includes("--demo")) {
   // web/ is the landing page, demo/ is served at play/
-  for (const f of ["web/index.html", "web/app.js", "web/i18n.js", "docs/shaine.gif", "dist/shaine.js", "dist/shaders.js"]) copyFileSync(f, "site/" + f.split("/")[1]);
+  for (const f of ["web/index.html", "web/app.js", "web/i18n.js", "docs/og.png", "dist/shaine.js", "dist/shaders.js"]) copyFileSync(f, "site/" + f.split("/")[1]);
   for (const f of ["demo/index.html", "demo/app.js", "demo/i18n.js", "demo/libs.js", "demo/material.css", "dist/shaine.js", "dist/shaders.js", "dist/guide.js"]) copyFileSync(f, "site/play/" + f.split("/")[1]);
 }
