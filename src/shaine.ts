@@ -87,7 +87,7 @@ void main(){
 export function parse(source: string): ShaderInfo {
   const tag = (t: string) => source.match(new RegExp(`^\\s*//\\s*@${t}\\s+(.+)$`, "m"))?.[1].trim();
   const params: Param[] = [];
-  const re = /^\s*\/\/\s*@param\s+([a-z][a-z0-9]*)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s*(.*)$/gm;
+  const re = /^[ \t]*\/\/[ \t]*@param[ \t]+([a-z][a-z0-9]*)[ \t]+(-?[\d.]+)[ \t]+(-?[\d.]+)[ \t]+(-?[\d.]+)[ \t]*(.*)$/gm;
   for (const m of source.matchAll(re))
     params.push({ name: m[1], default: +m[2], min: +m[3], max: +m[4], description: m[5].trim() });
   return {
@@ -300,11 +300,8 @@ export class Shaine {
       this.wake(i);
     };
     const watch = new MutationObserver(ms => { if (el.shadowRoot && ms.some(m => m.type === "childList")) this.queueScan(); read(); });
-    const what: MutationObserverInit = {
-      attributes: true, subtree: true, childList: true,
-      attributeFilter: ["class", "style", "disabled", "aria-busy", "aria-invalid", "aria-disabled", "data-loading", "data-pending", "data-invalid", "data-user-invalid", "data-disabled", "loading",
-        ...el.getAttributeNames().filter(n => /^(data-)?shaine-/.test(n))],
-    };
+    // No attributeFilter: shader parameters can be added at any time
+    const what: MutationObserverInit = { attributes: true, subtree: true, childList: true };
     watch.observe(el, what);
     if (field && field !== el) watch.observe(field, { attributes: true, attributeFilter: ["class"] });
     if (el.shadowRoot) watch.observe(el.shadowRoot, what);
