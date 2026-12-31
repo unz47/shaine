@@ -25,6 +25,15 @@ JS = r"""async () => {
   out.liveEdit = px().join() === "0,0,255,255";
   const e1 = S("x", "// @state bad [[", "0.,0.,0."), e2 = S("y", "// @state error .z", "0.,0.,0.");
   out.badSelector = !e1.ok && e1.errors[0].line === 2; out.reserved = !e2.ok;
+  // Shaders compile on first use, and every bundled one is valid
+  const link = WebGL2RenderingContext.prototype.linkProgram; let made = 0;
+  WebGL2RenderingContext.prototype.linkProgram = function (...a) { made++; return link.apply(this, a); };
+  const lib = await import("/shaders.js"), rs = lib.default.map(s => shaine.register(s));
+  out.lazy = made === 0; b.setAttribute("shaine", "silk"); await wait(500); out.onlyUsed = made === 1;
+  const broken = shaine.register("// @name late\nvec4 surface(vec2 uv) {\n  return oops;\n}");
+  out.lateError = !broken.ok && broken.errors[0].line === 3;
+  out.bundled = rs.filter(r => !r.ok || !r.info.description).map(r => r.info.name).join() === "" && rs.length === new Set(rs.map(r => r.info.name)).size;
+  out.byName = lib.default.every(s => lib[s.match(/@name (\S+)/)[1]] === s);
   return out;
 }"""
 with sync_playwright() as p:

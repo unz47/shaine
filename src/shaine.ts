@@ -104,7 +104,7 @@ export function parse(source: string): ShaderInfo {
   };
 }
 
-interface Compiled { info: ShaderInfo; program?: WebGLProgram; loc: Map<string, WebGLUniformLocation | null>; errors: CheckResult["errors"] }
+interface Compiled { built: boolean; info: ShaderInfo; program?: WebGLProgram; loc: Map<string, WebGLUniformLocation | null>; errors: CheckResult["errors"] }
 interface Inst {
   el: HTMLElement; surface: HTMLElement; canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D;
   shader: string; now: Record<string, number>; goal: Record<string, number>;
@@ -134,22 +134,35 @@ export class Shaine {
   /** For measuring. frames counts one draw of one component. */
   readonly stats = { frames: 0, ms: 0 };
 
-  /** Register a shader. The same name replaces the old one, live. */
+  /**
+   * Register a shader. The same name replaces the old one, live.
+   * A new one is compiled when it is first drawn, or when you read ok or errors. Registering many stays cheap.
+   */
   register(source: string): CheckResult {
-    const c = this.compile(source);
+    const c = this.prepare(source), self = this;
+    if (!c.errors.length && !this.shaders.has(c.info.name)) {
+      this.shaders.set(c.info.name, c);
+      this.items.forEach(i => { if (i.shader === c.info.name) i.read(); });
+      return {
+        get ok() { return !self.build(c).errors.length; },
+        get errors() { return self.build(c).errors; },
+        info: c.info,
+      };
+    }
+    this.build(c);
     const old = this.shaders.get(c.info.name);
     if (!c.errors.length || !old) {
       if (old?.program) this.gl?.deleteProgram(old.program);
       this.shaders.set(c.info.name, c);
     } else if (c.program) this.gl?.deleteProgram(c.program);
-    if (c.errors.length) console.warn(`[shaine] "${c.info.name}"`, c.errors);
+    if (c.errors.length && c.built) console.warn(`[shaine] "${c.info.name}"`, c.errors);
     this.items.forEach(i => { if (i.shader === c.info.name) i.read(); });
     return { ok: !c.errors.length, errors: c.errors, info: c.info };
   }
 
   /** Compile without registering. Line numbers match the given source. */
   check(source: string): CheckResult {
-    const c = this.compile(source);
+    const c = this.build(this.prepare(source), true);
     if (c.program) this.gl?.deleteProgram(c.program);
     return { ok: !c.errors.length, errors: c.errors, info: c.info };
   }
@@ -270,7 +283,7 @@ export class Shaine {
     const i: Inst = {
       el, surface, canvas, ctx, shader: attr(el)!, now: zero(), goal: zero(),
       pointer: [.5, .5], aim: [.5, .5], tap: [.5, .5], tapAt: -1e4,
-      visible: true, awake: true, seed: Math.random() * 100, w: 0, h: 0, radius: 0,
+      visible: !this.sight, awake: true, seed: Math.random() * 100, w: 0, h: 0, radius: 0,
       colors: { uColor: [0, 0, 0], uDanger: [0, 0, 0], uInk: [0, 0, 0], uBase: [0, 0, 0] }, stop: () => {}, read: () => {},
     };
 
@@ -341,7 +354,7 @@ export class Shaine {
     c.addEventListener("webglcontextlost", e => e.preventDefault());
     c.addEventListener("webglcontextrestored", () => {
       this.quad(gl);
-      for (const [n, s] of this.shaders) this.shaders.set(n, this.compile(s.info.source));
+      for (const [n, s] of this.shaders) this.shaders.set(n, this.prepare(s.info.source));
       this.wakeAll();
     });
     return gl;
@@ -354,9 +367,10 @@ export class Shaine {
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   }
 
-  private compile(source: string): Compiled {
+  /** Read the header and find the mistakes that need no GPU. */
+  private prepare(source: string): Compiled {
     const info = parse(source);
-    const out: Compiled = { info, loc: new Map(), errors: [] };
+    const out: Compiled = { built: false, info, loc: new Map(), errors: [] };
     if (!/\bvec4\s+surface\s*\(/.test(source)) {
       out.errors.push({ line: 1, message: "define vec4 surface(vec2 uv)" });
       return out;
@@ -367,13 +381,19 @@ export class Shaine {
       else if (typeof document !== "undefined") try { document.createDocumentFragment().querySelector(m[2].trim()); }
         catch { out.errors.push({ line, message: `@state ${m[1]}: "${m[2].trim()}" is not a valid CSS selector` }); }
     }
-    if (out.errors.length) return out;
-    const gl = this.context();
+    return out;
+  }
+
+  /** Compile once. */
+  private build(out: Compiled, quiet = false): Compiled {
+    if (out.built) return out;
+    out.built = true;
+    const { info } = out, gl = out.errors.length ? null : this.context();
     if (!gl) return out;
     const params = info.params.map(p => `uniform float ${p.name};`).concat(info.states.map(c => `uniform float u${cap(c.name)};`)).join("\n");
     const make = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
     const vs = make(gl.VERTEX_SHADER, VERT);
-    const fs = make(gl.FRAGMENT_SHADER, `${PRELUDE}${params}\n#line 1\n${source}\n${POSTLUDE}`);
+    const fs = make(gl.FRAGMENT_SHADER, `${PRELUDE}${params}\n#line 1\n${info.source}\n${POSTLUDE}`);
     const program = gl.createProgram()!;
     gl.attachShader(program, vs); gl.attachShader(program, fs);
     gl.bindAttribLocation(program, 0, "p");
@@ -385,6 +405,7 @@ export class Shaine {
       gl.deleteProgram(program);
     } else out.program = program;
     gl.deleteShader(vs); gl.deleteShader(fs);
+    if (out.errors.length && !quiet && this.shaders.get(info.name) === out) console.warn(`[shaine] "${info.name}"`, out.errors);
     return out;
   }
 
@@ -449,12 +470,13 @@ export class Shaine {
     if (!w || !h) return;
     if (i.canvas.width !== w || i.canvas.height !== h) { i.canvas.width = w; i.canvas.height = h; }
     else i.ctx.clearRect(0, 0, w, h);
-    if (!gl || !sh?.program || gl.isContextLost()) return;
+    if (!gl || !sh || gl.isContextLost() || !this.build(sh).program) return;
+    const program = sh.program!;
     const c = this.glCanvas!;
     if (c.width < w || c.height < h) { c.width = Math.max(c.width, w); c.height = Math.max(c.height, h); }
     gl.viewport(0, 0, w, h);
-    gl.useProgram(sh.program);
-    const u = (n: string) => { if (!sh.loc.has(n)) sh.loc.set(n, gl.getUniformLocation(sh.program!, n)); return sh.loc.get(n)!; };
+    gl.useProgram(program);
+    const u = (n: string) => { if (!sh.loc.has(n)) sh.loc.set(n, gl.getUniformLocation(program, n)); return sh.loc.get(n)!; };
     const calm = this.calm?.matches;
     gl.uniform2f(u("uResolution"), w / dpr, h / dpr);
     gl.uniform1f(u("uDpr"), dpr);

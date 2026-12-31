@@ -1,7 +1,8 @@
 import { copyFileSync, mkdirSync } from "node:fs"; import { build } from "esbuild"; import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 mkdirSync("dist", { recursive: true });
 const src = readdirSync("shaders").filter(f => f.endsWith(".glsl")).map(f => readFileSync("shaders/" + f, "utf8"));
-writeFileSync("dist/shaders.js", "// shaders/*.glsl  (generated)\nexport default [\n" + src.map(s => "`" + s.replace(/[`\\$]/g, "\\$&") + "`").join(",\n") + "\n];\n");
+const names = src.map(s => s.match(/@name (\S+)/)[1]);
+writeFileSync("dist/shaders.js", "// shaders/*.glsl  (generated)\n" + src.map((s, i) => `export const ${names[i]} = \`` + s.replace(/[`\\$]/g, "\\$&") + "`;\n").join("") + `export default [${names.join(", ")}];\n`);
 writeFileSync("dist/guide.js", "// AI_GUIDE.md  (generated)\nexport default " + JSON.stringify(readFileSync("AI_GUIDE.md", "utf8")) + ";\n");
 await build({ entryPoints: ["src/shaine.ts"], outfile: "dist/shaine.js", format: "esm", target: "es2022" });
 if (process.argv.includes("--demo")) {
@@ -20,7 +21,7 @@ if (process.argv.includes("--demo")) {
   mkdirSync("site/play", { recursive: true });
   writeFileSync("site/play/licenses.txt", text.join("\n"));
 }
-writeFileSync("dist/shaders.d.ts", "declare const shaders: string[];\nexport default shaders;\n");
+writeFileSync("dist/shaders.d.ts", names.map(n => `export declare const ${n}: string;\n`).join("") + "declare const shaders: string[];\nexport default shaders;\n");
 if (process.argv.includes("--demo")) {
   // web/ is the landing page, demo/ is served at play/
   for (const f of ["web/index.html", "web/app.js", "web/i18n.js", "docs/shaine.gif", "dist/shaine.js", "dist/shaders.js"]) copyFileSync(f, "site/" + f.split("/")[1]);

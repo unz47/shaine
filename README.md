@@ -38,7 +38,9 @@ shaders.forEach(s => shaine.register(s));
 shaine.start();
 ```
 
-Bundled shaders: `aurora`, `brushed`, `contour`, `ember`, `frost`, `glass`, `halftone`, `holo`, `honey`, `ink`, `lava`, `neon`, `pixel`, `silk`, `water`, `weave`.
+50 bundled shaders: `aurora`, `blueprint`, `brushed`, `bubbles`, `cascade`, `circuit`, `confetti`, `contour`, `ember`, `equalizer`, `foil`, `frost`, `glass`, `glitch`, `halftone`, `hatch`, `hex`, `holo`, `honey`, `ink`, `knit`, `lava`, `leather`, `liquid`, `magnet`, `marble`, `maze`, `neon`, `petals`, `pixel`, `plaid`, `prism`, `radar`, `rain`, `sand`, `scallop`, `shimmer`, `silk`, `smoke`, `snow`, `spotlight`, `stars`, `storm`, `stripes`, `velvet`, `vinyl`, `water`, `watercolor`, `weave`, `wood`.
+
+To ship only the ones you use, import them by name: `import { silk, rain } from "@unz47/shaine/shaders"`. A shader is compiled the first time it is drawn, so registering all of them is fine too.
 
 ```html
 <button shaine="ink" shaine-spread="1.4" style="--shaine-color: #ff8a5c">Send</button>

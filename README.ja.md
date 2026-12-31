@@ -24,7 +24,7 @@ npm i @unz47/shaine
 import { shaine } from "@unz47/shaine";
 import shaders from "@unz47/shaine/shaders";
 
-shaders.forEach(s => shaine.register(s));
+shaders.forEach(s => shaine.register(s)); // 50種。使った時に初めてコンパイルします
 shaine.start();
 ```
 

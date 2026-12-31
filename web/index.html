@@ -5,7 +5,7 @@
 <meta property="og:title" content="Shaine">
 <meta property="og:description" content="Shaders on the UI components you already use, with one attribute.">
 <meta property="og:image" content="https://unz47.github.io/shaine/shaine.gif">
-<meta name="claude:search" content="UI部品にシェーダーの質感を貼るオープンソースのアドオン「Shaine」の紹介サイト。白と薄いグレーの静かなページで、色がつくのはシェーダーのボタンだけ。16種類の質感を触って試せる一覧、GLSLをその場で書き換えられる欄、予約画面での有無の比較、導入方法つき。日本語と英語。Landing page for Shaine, shaders for UI components.ランディングページ、プロモーションページ。">
+<meta name="claude:search" content="UI部品にシェーダーの質感を貼るオープンソースのアドオン「Shaine」の紹介サイト。白と薄いグレーの静かなページで、色がつくのはシェーダーのボタンだけ。50種類の質感を触って試せる一覧、GLSLをその場で書き換えられる欄、予約画面での有無の比較、導入方法つき。日本語と英語。Landing page for Shaine, shaders for UI components.ランディングページ、プロモーションページ。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono&family=Noto+Sans+JP:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light;--ink:#0a0a0a;--mute:#6b6b6b;--soft:#f2f2f2;--line:#e8e8e8}
@@ -60,11 +60,11 @@ shaine.start();</code></pre><pre class="panel"><code>// React
 &lt;Button <b>data-shaine="ink"</b>&gt;保存&lt;/Button&gt;</code></pre></div></section>
 
 <style>
-#grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 12px;margin-top:44px}#grid .panel{height:210px;display:grid;place-items:center;padding:16px;border-radius:24px}#grid .x{width:min(176px,100%);height:58px;font-size:16px}
+#kinds{margin-top:26px;--g:var(--soft);flex-wrap:wrap}#grid [hidden],#grid>[hidden]{display:none}#grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 12px;margin-top:44px}#grid .panel{height:210px;display:grid;place-items:center;padding:16px;border-radius:24px}#grid .x{width:min(176px,100%);height:58px;font-size:16px}
 #grid div>p{display:flex;justify-content:space-between;margin:4px 4px 0;color:var(--ink);font-weight:500;font-size:15px}#grid p button{border:0;background:none;padding:6px 0;font-weight:500;text-decoration:underline;text-decoration-color:#c9c9c9;text-underline-offset:5px}#grid p i{padding-top:6px;font-style:normal;font-weight:400;color:var(--mute);font-size:14px}
-@media(max-width:900px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))}#grid .panel{height:168px}}@media(max-width:420px){#grid div>p{display:block}#grid p i{display:block}}
+@media(max-width:900px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))}#grid .panel{height:168px}}@media(max-width:420px){#kinds{display:flex;flex-wrap:nowrap}#kinds button{flex:auto;padding:0 6px}#grid div>p{display:block}#grid p i{display:block}}
 </style>
-<section id="textures" class="w"><h2>16の質感</h2><p>どれも本物のボタンです。なぞる、押す、で表情が変わります。名前を押すと、中身のGLSLを開けます。</p><div id="grid"></div></section>
+<section id="textures" class="w"><h2>50の質感</h2><p>どれも本物のボタンです。なぞる、押す、で表情が変わります。名前を押すと、中身のGLSLを開けます。</p><div id="kinds" class="seg"><button>すべて</button><button data-g="m">素材</button><button data-g="n">自然</button><button data-g="g">図柄</button><button data-g="d">デジタル</button></div><div id="grid"></div></section>
 
 <style>
 #ed{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:12px;margin-top:40px}#ed>div{padding:clamp(16px,2.4vw,28px)}
@@ -106,7 +106,7 @@ shaine.start();</code></pre><pre class="panel"><code>// React
 @media(max-width:820px){#facts{grid-template-columns:repeat(2,minmax(0,1fr))}#facts div{padding:20px}}@media(max-width:440px){#facts{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="w"><h2>軽くて、読めて、壊さない。</h2><div id="facts">
-<div class="panel"><b>6.7KB</b><p>圧縮後のサイズ。依存パッケージはありません。</p></div>
+<div class="panel"><b>6.9KB</b><p>圧縮後のサイズ。依存パッケージはありません。</p></div>
 <div class="panel"><b><span id="cnt">–</span> → 1</b><p>このページでは、これだけの部品を1つのWebGLで描いています。</p></div>
 <div class="panel"><b>4.5:1</b><p>文字とのコントラストの目安。塗る色を自動で直します。</p></div>
 <div class="panel"><b>止まる</b><p>静止中は描きません。常に動く質感だけが例外です。</p></div>

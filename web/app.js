@@ -4,16 +4,33 @@ import { t, setLang, getLang, refresh } from "./i18n.js";
 
 const $ = id => document.getElementById(id);
 const tex = Object.fromEntries(shaders.map(s => [s.match(/@name (\S+)/)[1], s]));
-// name, base, text, texture color, button label, ships with the package
+// name, base, text, texture color, button label, first version that has it, group
 const looks = [
-  ["frost", "#f8fbfd", "#14212b", "#86b8da", "続ける", 0], ["brushed", "#dcdddf", "#17181a", "#8f9298", "保存する", 0],
-  ["holo", "#fbfbfd", "#16161a", "#b9a7ff", "受け取る", 0], ["lava", "#120b0a", "#ffffff", "#ff5a1f", "開始する", 0],
-  ["ink", "#ffffff", "#111111", "#77777d", "署名する", 1], ["water", "#0c2733", "#ffffff", "#2f9cc4", "再生する", 1],
-  ["glass", "#eef3f1", "#12201b", "#86bba7", "見る", 0], ["neon", "#0b0b10", "#ffffff", "#ff4fa0", "入場する", 0],
-  ["honey", "#fff4d6", "#3a2400", "#f2a91c", "注文する", 0], ["weave", "#1d1e22", "#ffffff", "#70737b", "予約する", 1],
-  ["silk", "#f5efeb", "#2b1c17", "#d9a68e", "選ぶ", 0], ["ember", "#140d0a", "#ffffff", "#ff7a2e", "申し込む", 0],
-  ["aurora", "#0c1412", "#ffffff", "#2fbf8a", "つなぐ", 1], ["contour", "#ffffff", "#111111", "#8a8a90", "地図を開く", 1],
-  ["halftone", "#fafafa", "#111111", "#a2a2a8", "印刷する", 1], ["pixel", "#101114", "#ffffff", "#5b7cff", "プレイ", 0],
+  ["frost", "#f8fbfd", "#14212b", "#86b8da", "続ける", 0.2, "n"], ["brushed", "#dcdddf", "#17181a", "#8f9298", "保存する", 0.2, "m"],
+  ["holo", "#fbfbfd", "#16161a", "#b9a7ff", "受け取る", 0.2, "m"], ["lava", "#120b0a", "#ffffff", "#ff5a1f", "開始する", 0.2, "n"],
+  ["ink", "#ffffff", "#111111", "#77777d", "署名する", 0.1, "n"], ["water", "#0c2733", "#ffffff", "#2f9cc4", "再生する", 0.1, "n"],
+  ["glass", "#eef3f1", "#12201b", "#86bba7", "見る", 0.2, "m"], ["neon", "#0b0b10", "#ffffff", "#ff4fa0", "入場する", 0.2, "d"],
+  ["honey", "#fff4d6", "#3a2400", "#f2a91c", "注文する", 0.2, "n"], ["weave", "#1d1e22", "#ffffff", "#70737b", "予約する", 0.1, "m"],
+  ["silk", "#f5efeb", "#2b1c17", "#d9a68e", "選ぶ", 0.2, "m"], ["ember", "#140d0a", "#ffffff", "#ff7a2e", "申し込む", 0.2, "n"],
+  ["aurora", "#0c1412", "#ffffff", "#2fbf8a", "つなぐ", 0.1, "n"], ["contour", "#ffffff", "#111111", "#8a8a90", "地図を開く", 0.1, "g"],
+  ["halftone", "#fafafa", "#111111", "#a2a2a8", "印刷する", 0.1, "g"], ["pixel", "#101114", "#ffffff", "#5b7cff", "プレイ", 0.2, "d"],
+  ["wood", "#e9dccb", "#2c1c0e", "#a9713c", "保存する", 0.3, "m"], ["marble", "#fbfaf8", "#1b1b1d", "#8d8a86", "予約する", 0.3, "m"],
+  ["leather", "#3a2218", "#ffffff", "#8f5836", "受け取る", 0.3, "m"], ["velvet", "#2a0f1e", "#ffffff", "#a83a6b", "入場する", 0.3, "m"],
+  ["knit", "#f4ece1", "#33241a", "#cf9a72", "選ぶ", 0.3, "m"], ["plaid", "#152019", "#ffffff", "#4d8262", "保存する", 0.3, "m"],
+  ["foil", "#efe7d2", "#2b230f", "#c79f3f", "開始する", 0.3, "m"], ["rain", "#17222b", "#ffffff", "#7fb0d2", "見る", 0.3, "n"],
+  ["bubbles", "#fff6de", "#36280a", "#e5a92c", "注文する", 0.3, "n"], ["snow", "#1c2a3a", "#ffffff", "#a9c8e4", "つなぐ", 0.3, "n"],
+  ["sand", "#f6ead6", "#3a2a16", "#d3a05f", "地図を開く", 0.3, "n"], ["smoke", "#141416", "#ffffff", "#8a8d96", "続ける", 0.3, "n"],
+  ["stars", "#0b0e1f", "#ffffff", "#93a5ff", "見る", 0.3, "n"], ["petals", "#fff7f8", "#3a1a22", "#f090a6", "申し込む", 0.3, "n"],
+  ["storm", "#10131c", "#ffffff", "#8d9ef0", "開始する", 0.3, "n"], ["stripes", "#fff5f3", "#3d1410", "#ff7d66", "注文する", 0.3, "g"],
+  ["scallop", "#f3f7fc", "#0f2038", "#4d86c6", "選ぶ", 0.3, "g"], ["blueprint", "#123a72", "#ffffff", "#86b4f2", "保存する", 0.3, "g"],
+  ["confetti", "#ffffff", "#17171a", "#ff8a3c", "受け取る", 0.3, "g"], ["hatch", "#fdfcf8", "#222222", "#77736a", "署名する", 0.3, "g"],
+  ["maze", "#f7f7f5", "#161616", "#97978f", "プレイ", 0.3, "g"], ["hex", "#101614", "#ffffff", "#3fae84", "続ける", 0.3, "g"],
+  ["vinyl", "#121212", "#ffffff", "#8c8c90", "再生する", 0.3, "g"], ["prism", "#eefafa", "#0e2a2b", "#52b9bb", "見る", 0.3, "g"],
+  ["watercolor", "#fdfdfb", "#16263a", "#6b9fd4", "印刷する", 0.3, "g"], ["glitch", "#0d0d10", "#ffffff", "#22c3b6", "プレイ", 0.3, "d"],
+  ["circuit", "#07180f", "#ffffff", "#2fb56c", "つなぐ", 0.3, "d"], ["cascade", "#050d08", "#ffffff", "#36c46a", "開始する", 0.3, "d"],
+  ["radar", "#071a18", "#ffffff", "#2cc0a4", "地図を開く", 0.3, "d"], ["equalizer", "#17101f", "#ffffff", "#b06cf0", "再生する", 0.3, "d"],
+  ["magnet", "#f5f5f6", "#18181a", "#77777f", "つなぐ", 0.3, "d"], ["liquid", "#f1f0ff", "#1c1640", "#8578f2", "続ける", 0.3, "d"],
+  ["spotlight", "#17181b", "#ffffff", "#8f94a3", "申し込む", 0.3, "d"], ["shimmer", "#1b1b1f", "#ffffff", "#a3a3ad", "保存する", 0.3, "d"],
 ];
 for (const [name, src] of Object.entries(tex)) {
   shaine.register(src);
@@ -39,8 +56,13 @@ $all("#mode button").forEach((b, i, all) => {
 // ---- texture grid ----
 looks.forEach(l => {
   const d = document.createElement("div");
-  d.innerHTML = `<div class="panel"><button class="x">${l[4]}</button></div><p><button>${title(l[0])}</button><i ${l[5] ? "" : "data-new"}>${l[5] ? "同梱" : "次の版で追加"}</i></p>`;
-  dress(d.querySelector(".x"), l); d.querySelector("p button").onclick = () => { open(l); $("write").scrollIntoView(); }; $("grid").append(d);
+  d.innerHTML = `<div class="panel"><button class="x">${l[4]}</button></div><p><button>${title(l[0])}</button><i data-since="${l[5]}">${l[5] === 0.1 ? "同梱" : "次の版で追加"}</i></p>`;
+  d.dataset.g = l[6]; dress(d.querySelector(".x"), l); d.querySelector("p button").onclick = () => { open(l); $("write").scrollIntoView(); }; $("grid").append(d);
+});
+
+$all("#kinds button").forEach((b, i, all) => {
+  b.setAttribute("aria-pressed", i === 0);
+  b.onclick = () => { all.forEach(x => x.setAttribute("aria-pressed", x === b)); [...$("grid").children].forEach(d => d.hidden = !!b.dataset.g && d.dataset.g !== b.dataset.g); };
 });
 
 // Until someone touches it, a ghost pointer strolls over the button and the texture changes
@@ -173,12 +195,12 @@ $("ask").onclick = async () => {
 
 // ---- language, and keeping edits when the page updates ----
 $("lang").onclick = () => { setLang(getLang() === "ja" ? "en" : "ja"); compile(); };
-// The ten newer textures need 0.2. Ask npm what is out, and keep the label if it cannot be reached
+// Newer textures need a newer version. Ask npm what is out, and keep the label if it cannot be reached
 async function released() {
   try {
     const { version } = await (await fetch("https://registry.npmjs.org/@unz47/shaine/latest")).json();
     const [a, b] = version.split(".").map(Number);
-    if (a > 0 || b >= 2) { $all("[data-new]").forEach(e => e.firstChild.data = "同梱"); refresh(); }
+    $all("[data-since]").forEach(e => { if (a > 0 || b >= +e.dataset.since.slice(2)) e.firstChild.data = "同梱"; }); refresh();
   } catch { /* offline or blocked */ }
 }
 const boot = saved => { setLang(); released(); if (saved?.code) $("glsl").value = saved.code; compile(); shaine.start(); $("cnt").textContent = document.querySelectorAll("[shaine]").length; };
