@@ -12,7 +12,7 @@
 
 Reactなら`<Button shaine={name}>`と書けます。Chakra UI、HeroUI、Fluent UIでは`data-shaine`を使ってください。
 
-[デモ](https://unz47.github.io/shaine/) · [AI向け仕様書（英語）](AI_GUIDE.md) · [English](README.md)
+[紹介ページ](https://unz47.github.io/shaine/) · [デモ](https://unz47.github.io/shaine/play/) · [AI向け仕様書（英語）](AI_GUIDE.md) · [English](README.md)
 
 > 実験版（0.x）です。動作確認はChromiumのみで、SafariとFirefoxは未検証です。
 

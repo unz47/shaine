@@ -12,7 +12,7 @@
 <button mat-flat-button shaine="ink">Save</button>
 ```
 
-[Live demo](https://unz47.github.io/shaine/) · [Guide for AI agents](AI_GUIDE.md) · [日本語](README.ja.md)
+[Website](https://unz47.github.io/shaine/) · [Live demo](https://unz47.github.io/shaine/play/) · [Guide for AI agents](AI_GUIDE.md) · [日本語](README.ja.md)
 
 > Experimental (0.x). Tested in Chromium only so far. Safari and Firefox reports are very welcome.
 
