@@ -22,6 +22,7 @@ vec4 surface(vec2 uv) {
 - `@name`: lowercase letters, digits, hyphens.
 - `@animate active` (default) moves only during interaction or loading. `always` never stops, so use it on a few components per screen.
 - `@param name default min max description` adds a `float`. Names are lowercase letters and digits, except `target`, `contrast` and `canvas`. Set it in HTML with `shaine-name="0.8"`.
+- `@state name selector` adds a state of your own. While the component matches the CSS selector, `uName` eases to 1. Example: `// @state done [data-done="true"]` gives `uDone`. Any attribute or class works; pseudo-classes such as `:checked` are not tracked. Names are lowercase letters and digits, except the six built-in states. A state of your own does not keep an `active` shader animating.
 
 ## Uniforms
 
@@ -41,9 +42,9 @@ Helpers: `hash(vec2)`, `noise(vec2)`, `fbm(vec2)` (floats, 0..1) and `edge(uv)` 
 ## Rules
 
 1. Size patterns with `uv * uResolution` (px). With `uv` alone they stretch on wide components.
-2. Always react to `uLoading` and `uError`. They support text and `aria-*`, never replace them.
-3. Build on `uColor`. Fixed colors will clash with the host design.
-4. Stay subtle at rest. Never flash more than 3 times a second.
+2. Always react to `uLoading` and `uError`, and change the shape, not only the speed: a still frame should tell loading from rest. They support text and `aria-*`, never replace them.
+3. Build on `uColor`. Do not swap its channels, that invents hues the design never had. Fixed colors will clash with the host design.
+4. Stay subtle at rest, but visible: aim for 10 to 25% average opacity. Motifs under 8 px, or thinner than 1.5 px, vanish on a 48 px button. Never flash more than 3 times a second.
 5. At most 8 loop iterations. Many components may draw at once.
 
 Contrast with the text is protected automatically: colors are darkened under light text and lightened under dark text. White light under white text therefore turns gray. Shape patterns with opacity rather than brightness. For surfaces without text, opt out with `shaine-contrast="off"`.

@@ -38,7 +38,7 @@ shaders.forEach(s => shaine.register(s));
 shaine.start();
 ```
 
-Bundled shaders: `aurora`, `contour`, `halftone`, `ink`, `water`, `weave`.
+Bundled shaders: `aurora`, `brushed`, `contour`, `ember`, `frost`, `glass`, `halftone`, `holo`, `honey`, `ink`, `lava`, `neon`, `pixel`, `silk`, `water`, `weave`.
 
 ```html
 <button shaine="ink" shaine-spread="1.4" style="--shaine-color: #ff8a5c">Send</button>
@@ -63,6 +63,14 @@ vec4 surface(vec2 uv) {
   return vec4(mix(uColor, uDanger, uError), n * max(uHover, uLoading));
 }`);
 ```
+
+Need a state that only your app has? Name it and give a CSS selector:
+
+```glsl
+// @state done [data-done="true"]
+```
+
+`uDone` now eases between 0 and 1 like the built-in states.
 
 Or hand [AI_GUIDE.md](AI_GUIDE.md) to your coding agent and describe the texture.
 

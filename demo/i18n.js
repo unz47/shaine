@@ -1,5 +1,15 @@
 // English is the source. Japanese is looked up by the English text.
 const ja = {
+ "Pixels assembling": "組み上がるドット",
+ "Embers breathing under ash": "灰の下で息づく熾火",
+ "Silk folds moving in a light wind": "風になびく絹のひだ",
+ "Honey dripping from the top edge": "上から垂れる蜂蜜",
+ "A neon tube along the border": "縁を走るネオン管",
+ "Frosted glass facets": "面のあるすりガラス",
+ "Cooling lava with glowing cracks": "割れ目が光る冷えかけの溶岩",
+ "Holographic foil that shifts with the pointer": "ポインタで色が変わるホログラムの箔",
+ "Brushed metal with a moving highlight": "光が動くヘアラインの金属",
+ "Frost creeping in from the edges": "窓に広がる霜",
  "Shaine: shaders for any UI component": "Shaine：どのUI部品にも貼れるシェーダー",
  "These are real Angular Material, Ant Design and MUI components (16 more libraries are tested). They share one GLSL file, applied with a single attribute. Hover, press, or sign up as is to see the email error.": "下の3列は、本物のAngular Material、Ant Design、MUIです（ほか16種類でも動作確認済み）。同じGLSLを1枚、属性ひとつで貼っています。なぞる、押す、そのまま申し込む（メールの形式エラー）を試してください。",
  "Make one from words": "言葉から作る",

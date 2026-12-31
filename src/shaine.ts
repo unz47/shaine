@@ -12,7 +12,9 @@
 
 export type Animate = "active" | "always";
 export interface Param { name: string; default: number; min: number; max: number; description: string }
-export interface ShaderInfo { name: string; description: string; animate: Animate; params: Param[]; source: string }
+/** A state of your own: u<Name> eases to 1 while the component matches the selector. */
+export interface CustomState { name: string; selector: string }
+export interface ShaderInfo { name: string; description: string; animate: Animate; params: Param[]; states: CustomState[]; source: string }
 export interface CheckResult { ok: boolean; errors: { line: number; message: string }[]; info: ShaderInfo }
 export type State = "hover" | "focus" | "press" | "loading" | "error" | "disabled";
 
@@ -83,6 +85,8 @@ void main(){
   shaineOut = vec4(c.rgb * c.a, c.a);
 }`;
 
+const STATE = /^[ \t]*\/\/[ \t]*@state[ \t]+([a-z][a-z0-9]*)[ \t]+(\S.*)$/gm;
+
 /** Read name, description and parameters from the header comments. */
 export function parse(source: string): ShaderInfo {
   const tag = (t: string) => source.match(new RegExp(`^\\s*//\\s*@${t}\\s+(.+)$`, "m"))?.[1].trim();
@@ -90,21 +94,23 @@ export function parse(source: string): ShaderInfo {
   const re = /^[ \t]*\/\/[ \t]*@param[ \t]+([a-z][a-z0-9]*)[ \t]+(-?[\d.]+)[ \t]+(-?[\d.]+)[ \t]+(-?[\d.]+)[ \t]*(.*)$/gm;
   for (const m of source.matchAll(re))
     params.push({ name: m[1], default: +m[2], min: +m[3], max: +m[4], description: m[5].trim() });
+  const states: CustomState[] = [];
+  for (const m of source.matchAll(STATE)) states.push({ name: m[1], selector: m[2].trim() });
   return {
     name: tag("name") ?? "untitled",
     description: tag("description") ?? "",
     animate: tag("animate") === "always" ? "always" : "active",
-    params, source,
+    params, states, source,
   };
 }
 
 interface Compiled { info: ShaderInfo; program?: WebGLProgram; loc: Map<string, WebGLUniformLocation | null>; errors: CheckResult["errors"] }
 interface Inst {
   el: HTMLElement; surface: HTMLElement; canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D;
-  shader: string; now: Record<State, number>; goal: Record<State, number>;
+  shader: string; now: Record<string, number>; goal: Record<string, number>;
   pointer: [number, number]; aim: [number, number]; tap: [number, number]; tapAt: number;
   visible: boolean; awake: boolean; seed: number; w: number; h: number; radius: number;
-  colors: Record<"uColor" | "uDanger" | "uInk" | "uBase", number[]>; stop: () => void;
+  colors: Record<"uColor" | "uDanger" | "uInk" | "uBase", number[]>; stop: () => void; read: () => void;
 }
 
 export class Shaine {
@@ -137,7 +143,7 @@ export class Shaine {
       this.shaders.set(c.info.name, c);
     } else if (c.program) this.gl?.deleteProgram(c.program);
     if (c.errors.length) console.warn(`[shaine] "${c.info.name}"`, c.errors);
-    this.wakeAll();
+    this.items.forEach(i => { if (i.shader === c.info.name) i.read(); });
     return { ok: !c.errors.length, errors: c.errors, info: c.info };
   }
 
@@ -198,7 +204,7 @@ export class Shaine {
       const target = attr(el, "-target") ?? undefined;
       const moved = !i.surface.isConnected || (!!target && this.find(el, target) !== i.surface);
       if (!found.has(el) || !attr(el) || moved) { this.detach(el); continue; }
-      if (i.shader !== attr(el)) { i.shader = attr(el)!; this.wake(i); }
+      if (i.shader !== attr(el)) { i.shader = attr(el)!; i.read(); }
       // put it back if a framework re-render removed it
       if (!i.canvas.isConnected) { this.place(i.surface, i.canvas); this.wake(i); }
     }
@@ -260,12 +266,12 @@ export class Shaine {
     }
     this.place(surface, canvas);
 
-    const zero = () => Object.fromEntries(STATES.map(s => [s, 0])) as Record<State, number>;
+    const zero = () => Object.fromEntries(STATES.map(s => [s, 0])) as Record<string, number>;
     const i: Inst = {
       el, surface, canvas, ctx, shader: attr(el)!, now: zero(), goal: zero(),
       pointer: [.5, .5], aim: [.5, .5], tap: [.5, .5], tapAt: -1e4,
       visible: true, awake: true, seed: Math.random() * 100, w: 0, h: 0, radius: 0,
-      colors: { uColor: [0, 0, 0], uDanger: [0, 0, 0], uInk: [0, 0, 0], uBase: [0, 0, 0] }, stop: () => {},
+      colors: { uColor: [0, 0, 0], uDanger: [0, 0, 0], uInk: [0, 0, 0], uBase: [0, 0, 0] }, stop: () => {}, read: () => {},
     };
 
     const field = surface.closest(FIELDS);
@@ -296,6 +302,8 @@ export class Shaine {
 
     const read = () => {
       for (const [s, sel] of Object.entries(DETECT) as [State, string][]) i.goal[s] = +has(sel);
+      const own = this.shaders.get(i.shader)?.info.states ?? [];
+      for (const c of own) { try { i.goal[c.name] = +has(c.selector); } catch { i.goal[c.name] = 0; } i.now[c.name] ??= 0; }
       if (i.goal.loading) i.goal.disabled = 0; // many libraries disable a loading button; do not dim it
       this.wake(i);
     };
@@ -312,6 +320,7 @@ export class Shaine {
       canvas.remove(); this.bySurface.delete(surface);
       if (!over) Object.assign(surface.style, before);
     };
+    i.read = read;
     this.items.set(el, i);
     read();
     // Web components get their content once defined. Angular selectors never resolve here, which is harmless
@@ -352,9 +361,16 @@ export class Shaine {
       out.errors.push({ line: 1, message: "define vec4 surface(vec2 uv)" });
       return out;
     }
+    for (const m of source.matchAll(STATE)) {
+      const line = source.slice(0, m.index).split("\n").length;
+      if ((STATES as string[]).includes(m[1])) out.errors.push({ line, message: `@state ${m[1]} is built in, pick another name` });
+      else if (typeof document !== "undefined") try { document.createDocumentFragment().querySelector(m[2].trim()); }
+        catch { out.errors.push({ line, message: `@state ${m[1]}: "${m[2].trim()}" is not a valid CSS selector` }); }
+    }
+    if (out.errors.length) return out;
     const gl = this.context();
     if (!gl) return out;
-    const params = info.params.map(p => `uniform float ${p.name};`).join("\n");
+    const params = info.params.map(p => `uniform float ${p.name};`).concat(info.states.map(c => `uniform float u${cap(c.name)};`)).join("\n");
     const make = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
     const vs = make(gl.VERTEX_SHADER, VERT);
     const fs = make(gl.FRAGMENT_SHADER, `${PRELUDE}${params}\n#line 1\n${source}\n${POSTLUDE}`);
@@ -411,10 +427,11 @@ export class Shaine {
   private step(i: Inst, dt: number): boolean {
     const calm = this.calm?.matches, k = calm ? 1 : 1 - Math.exp(-dt * 10);
     let moving = false, active = false;
-    for (const s of STATES) {
+    for (const s in i.now) {
       const d = i.goal[s] - i.now[s];
       if (Math.abs(d) < .003) i.now[s] = i.goal[s]; else { i.now[s] += d * k; moving = true; }
-      if (s !== "disabled" && i.now[s] > 0) active = true;
+      // Lasting states (disabled, your own) must not keep the animation running
+      if (s !== "disabled" && (STATES as string[]).includes(s) && i.now[s] > 0) active = true;
     }
     for (const a of [0, 1] as const) {
       const d = i.aim[a] - i.pointer[a];
@@ -448,7 +465,7 @@ export class Shaine {
     gl.uniform1f(u("uGuard"), attr(i.el, "-contrast") === "off" || VOID.has(i.surface.tagName) ? 0 : 1);
     gl.uniform2f(u("uPointer"), i.pointer[0], i.pointer[1]);
     gl.uniform3f(u("uTap"), i.tap[0], i.tap[1], calm ? 1e4 : this.clock - i.tapAt);
-    for (const s of STATES) gl.uniform1f(u("u" + cap(s)), i.now[s]);
+    for (const s of [...STATES, ...sh.info.states.map(c => c.name)]) gl.uniform1f(u("u" + cap(s)), i.now[s] ?? 0);
     for (const [n, v] of Object.entries(i.colors)) gl.uniform3f(u(n), v[0], v[1], v[2]);
     for (const p of sh.info.params) {
       const raw = parseFloat(attr(i.el, "-" + p.name) ?? "");

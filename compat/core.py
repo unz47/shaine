@@ -1,0 +1,35 @@
+"""Core behaviour that does not depend on a UI library."""
+import functools, http.server, threading, sys
+from playwright.sync_api import sync_playwright
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory="../dist"))
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+
+JS = r"""async () => {
+  const { shaine } = await import("/shaine.js"), out = {}, wait = t => new Promise(r => setTimeout(r, t));
+  const S = (n, head, body) => shaine.register(`// @name ${n}\n${head}\nvec4 surface(vec2 uv){ return vec4(${body}, 1.); }`);
+  document.body.innerHTML = '<button id=b shaine=a shaine-contrast=off style="width:120px;height:48px;color:#000;background:#fff">x</button>';
+  const b = document.getElementById("b"), px = () => { const c = b.querySelector("canvas"); return [...c.getContext("2d").getImageData(9, 9, 1, 1).data]; };
+  const r = S("a", '// @param one 0 0 1\n// @param two 1 0 1\n// @state done [data-done="true"]', "one, two, uDone");
+  out.paramsWithoutText = r.ok && r.info.params.map(p => p.name).join() === "one,two";
+  shaine.start(); await wait(300);
+  out.start = px().join() === "0,255,0,255";
+  b.dataset.done = "true"; await wait(90); const mid = px()[2]; await wait(900);
+  out.stateEases = mid > 0 && mid < 255; out.stateOn = px()[2] === 255;
+  const f = shaine.stats.frames; await wait(400); out.stateRests = shaine.stats.frames === f;
+  b.setAttribute("shaine-one", "1"); await wait(200); out.lateParam = px()[0] === 255;
+  b.dataset.done = "false"; await wait(1000); out.stateOff = px()[2] === 0;
+  b.dataset.done = "true"; S("a", '// @state gone .gone', "0., 0., uGone"); b.className = "gone"; await wait(1000);
+  out.liveEdit = px().join() === "0,0,255,255";
+  const e1 = S("x", "// @state bad [[", "0.,0.,0."), e2 = S("y", "// @state error .z", "0.,0.,0.");
+  out.badSelector = !e1.ok && e1.errors[0].line === 2; out.reserved = !e2.ok;
+  return out;
+}"""
+with sync_playwright() as p:
+    page = p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]).new_page()
+    page.goto(f"http://127.0.0.1:{srv.server_port}/")
+    res = page.evaluate(JS)
+print("core", res)
+sys.exit(not all(res.values()))
