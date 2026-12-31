@@ -17,11 +17,12 @@ if (process.argv.includes("--demo")) {
     const file = readdirSync(d).find(f => /^(licen[cs]e|copying)/i.test(f));
     return `== ${p.name} ${p.version} (${p.license})\n\n${file ? readFileSync(d + "/" + file, "utf8").trim() : "No license file in the package. Source: " + (p.repository?.url ?? p.repository ?? p.homepage ?? "npm")}\n`;
   });
-  mkdirSync("site", { recursive: true });
-  writeFileSync("site/licenses.txt", text.join("\n"));
+  mkdirSync("site/play", { recursive: true });
+  writeFileSync("site/play/licenses.txt", text.join("\n"));
 }
 writeFileSync("dist/shaders.d.ts", "declare const shaders: string[];\nexport default shaders;\n");
 if (process.argv.includes("--demo")) {
-  mkdirSync("site", { recursive: true });
-  for (const f of ["demo/index.html", "demo/app.js", "demo/i18n.js", "demo/libs.js", "demo/material.css", "dist/shaine.js", "dist/shaders.js", "dist/guide.js"]) copyFileSync(f, "site/" + f.split("/")[1]);
+  // web/ is the landing page, demo/ is served at play/
+  for (const f of ["web/index.html", "web/app.js", "web/i18n.js", "dist/shaine.js", "dist/shaders.js"]) copyFileSync(f, "site/" + f.split("/")[1]);
+  for (const f of ["demo/index.html", "demo/app.js", "demo/i18n.js", "demo/libs.js", "demo/material.css", "dist/shaine.js", "dist/shaders.js", "dist/guide.js"]) copyFileSync(f, "site/play/" + f.split("/")[1]);
 }
