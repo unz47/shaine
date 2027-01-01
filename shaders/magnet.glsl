@@ -1,7 +1,7 @@
 // @name magnet
 // @description Iron filings that line up with the pointer
 // @animate active
-// @press dent
+// @press moire
 vec4 surface(vec2 uv) {
   vec2 px = uv * uResolution;
   vec2 g = px / 11., id = floor(g), f = (fract(g) - .5) * 11., mid = (id + .5) * 11.; vec2 to = mid - uPointer * uResolution;

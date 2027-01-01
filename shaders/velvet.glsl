@@ -1,7 +1,7 @@
 // @name velvet
 // @description Velvet nap that turns where you brush it
 // @animate active
-// @press dent
+// @press kaleido
 vec4 surface(vec2 uv) {
   vec2 px = uv * uResolution;
   vec2 d = (px - uPointer * uResolution) / vec2(60., 26.);

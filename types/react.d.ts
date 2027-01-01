@@ -5,6 +5,6 @@ declare module "react" {
     shaine?: string;
     "shaine-target"?: string;
     "shaine-contrast"?: "off";
-    "shaine-press"?: "dent" | "ripple" | "click" | "none";
+    "shaine-press"?: "bloom" | "shatter" | "swirl" | "chroma" | "moire" | "kaleido" | "slice" | "burst" | "topo" | "bauhaus" | "melt" | "lens" | "dent" | "ripple" | "click" | "none";
   }
 }

@@ -1,6 +1,6 @@
 // @name contour
 // @description Map contour lines. Quiet, stays out of the way. For inputs and lists
-// @press ripple
+// @press topo
 // @param lines 7 3 16 number of lines
 // @param opacity 0.5 0 1 line opacity
 vec4 surface(vec2 uv) {

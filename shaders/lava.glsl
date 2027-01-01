@@ -1,7 +1,7 @@
 // @name lava
 // @description Cooling lava with glowing cracks
 // @animate always
-// @press ripple
+// @press melt
 vec4 surface(vec2 uv){
   vec2 px=uv*uResolution/28.; float t=uTime*(.08+.35*uLoading);
   float w=fbm(px+vec2(t,-t)); float v=abs(fbm(px*1.3+w*1.6+uSeed+t)-.5);

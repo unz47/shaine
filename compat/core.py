@@ -37,6 +37,16 @@ JS = r"""async () => {
   };
   const soft = await tap(); out.pressBends = soft.most > 8; out.pressReturns = soft.back;
   b.setAttribute("shaine-press", "none"); await wait(200); out.pressOff = (await tap()).most < 2; b.removeAttribute("shaine-press");
+  // Every press effect compiles, shows, and is gone again
+  const effects = ["bloom","shatter","swirl","chroma","moire","kaleido","slice","burst","topo","bauhaus","melt","lens","dent","ripple","click"], dull = [];
+  const snap = () => b.querySelector("canvas").getContext("2d").getImageData(0, 0, 120, 40).data, diff = (x, y) => x.reduce((n, v, k) => n + (Math.abs(v - y[k]) > 6), 0);
+  for (const fx of effects) {
+    b.setAttribute("shaine-press", fx); await wait(200); const was = snap(), q = b.getBoundingClientRect(), o = { clientX: q.left + 50, clientY: q.top + 20, pointerType: "touch" };
+    b.dispatchEvent(new PointerEvent("pointerdown", o)); b.dispatchEvent(new PointerEvent("pointerup", o)); let most = 0;
+    for (let k = 0; k < 10; k++) { await wait(60); most = Math.max(most, diff(was, snap())); }
+    await wait(2000); const left = diff(was, snap()); if (most < 400 || left > 0) dull.push(fx + ":" + most + ":" + left);
+  }
+  b.removeAttribute("shaine-press"); out.effects = dull.length === 0 || dull.join();
   // Shaders compile on first use, and every bundled one is valid
   const link = WebGL2RenderingContext.prototype.linkProgram; let made = 0;
   WebGL2RenderingContext.prototype.linkProgram = function (...a) { made++; return link.apply(this, a); };

@@ -1,7 +1,7 @@
 // @name pixel
 // @description Pixels assembling
 // @animate active
-// @press click
+// @press bauhaus
 vec4 surface(vec2 uv){
   vec2 px=uv*uResolution, id=floor(px/7.); float r=hash(id+uSeed); vec2 c=(id+.5)*7.;
   float base=smoothstep(.3,1.3,uv.x+uv.y*.4)*.45; float near=smoothstep(60.,10.,distance(c,uPointer*uResolution))*uHover;

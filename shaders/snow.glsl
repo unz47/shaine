@@ -1,7 +1,7 @@
 // @name snow
 // @description Snow falling and settling along the bottom edge
 // @animate always
-// @press dent
+// @press burst
 vec4 surface(vec2 uv) {
   vec2 px = uv * uResolution;
   float a = 0.;

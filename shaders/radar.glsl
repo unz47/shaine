@@ -1,7 +1,7 @@
 // @name radar
 // @description A sweep that circles the component
 // @animate always
-// @press ripple
+// @press moire
 vec4 surface(vec2 uv) {
   vec2 px = uv * uResolution;
   vec2 o = mix(vec2(.5), uPointer, uHover) * uResolution, p = px - o; float d = length(p), t = uTime * (.8 + 1.8 * uLoading);

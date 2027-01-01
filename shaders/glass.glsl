@@ -1,7 +1,7 @@
 // @name glass
 // @description Frosted glass facets
 // @animate active
-// @press click
+// @press shatter
 vec4 surface(vec2 uv){
   vec2 px=uv*uResolution, g=px/34.+uSeed, id=floor(g), f=fract(g); float m=9.,m2=9.; vec2 b=id;
   for(int i=0;i<9;i++){ vec2 o=vec2(float(i%3),float(i/3))-1., q=id+o; float d=length(f-o-vec2(hash(q),hash(q+5.))); if(d<m){m2=m;m=d;b=q;} else m2=min(m2,d); }

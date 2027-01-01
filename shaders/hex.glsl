@@ -1,7 +1,7 @@
 // @name hex
 // @description Hexagon tiles that light up around the pointer
 // @animate active
-// @press click
+// @press kaleido
 vec4 surface(vec2 uv) {
   vec2 px = uv * uResolution;
   const vec2 s = vec2(1., 1.7320508); vec2 p = px / 19.;

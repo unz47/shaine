@@ -1,6 +1,6 @@
 // @name ink
 // @description Ink bleeds out from where you press. For submit and confirm buttons
-// @press none
+// @press bloom
 // @param spread 1.0 0.3 2 spread speed
 vec4 surface(vec2 uv) {
   vec2 px = uv * uResolution;

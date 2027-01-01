@@ -1,6 +1,6 @@
 // @name halftone
 // @description Print halftone. Dots swell near the pointer. For lively surfaces
-// @press click
+// @press moire
 // @param pitch 7 4 16 dot spacing in px
 vec4 surface(vec2 uv) {
   vec2 px = uv * uResolution;

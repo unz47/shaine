@@ -1,7 +1,7 @@
 // @name vinyl
 // @description Record grooves with a turning highlight
 // @animate active
-// @press click
+// @press moire
 vec4 surface(vec2 uv) {
   vec2 px = uv * uResolution;
   vec2 p = px - .5 * uResolution; float d = length(p), th = atan(p.y, p.x), t = uTime * 2.4 * uLoading + (uPointer.x - .5) * 3. * uHover;

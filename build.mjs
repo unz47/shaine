@@ -4,7 +4,7 @@ const src = readdirSync("shaders").filter(f => f.endsWith(".glsl")).map(f => rea
 const names = src.map(s => s.match(/@name (\S+)/)[1]);
 writeFileSync("dist/shaders.js", "// shaders/*.glsl  (generated)\n" + src.map((s, i) => `export const ${names[i]} = \`` + s.replace(/[`\\$]/g, "\\$&") + "`;\n").join("") + `export default [${names.join(", ")}];\n`);
 writeFileSync("dist/guide.js", "// AI_GUIDE.md  (generated)\nexport default " + JSON.stringify(readFileSync("AI_GUIDE.md", "utf8")) + ";\n");
-await build({ entryPoints: ["src/shaine.ts"], outfile: "dist/shaine.js", format: "esm", target: "es2022" });
+await build({ entryPoints: ["src/shaine.ts"], outfile: "dist/shaine.js", bundle: true, format: "esm", target: "es2022" });
 if (process.argv.includes("--demo")) {
   const { metafile } = await build({ entryPoints: ["demo/libs.tsx"], outfile: "demo/libs.js", bundle: true, minify: true, format: "esm", target: "es2022", define: { "process.env.NODE_ENV": '"production"', ngDevMode: "false" }, legalComments: "none", metafile: true });
   // Full license text of every package that ends up in the demo bundle

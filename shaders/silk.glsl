@@ -1,7 +1,7 @@
 // @name silk
 // @description Silk folds moving in a light wind
 // @animate always
-// @press ripple
+// @press swirl
 vec4 surface(vec2 uv){
   vec2 px=uv*uResolution; float t=uTime*(.35+1.2*uLoading);
   float bend=sin(px.y/38.+t)*10.+(uPointer.x-.5)*30.*uHover;

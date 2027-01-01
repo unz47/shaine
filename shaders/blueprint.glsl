@@ -1,7 +1,7 @@
 // @name blueprint
 // @description Drafting grid with a crosshair at the pointer
 // @animate active
-// @press click
+// @press bauhaus
 vec4 surface(vec2 uv) {
   vec2 px = uv * uResolution;
   vec2 g = abs(fract(px / 12. + .5) - .5) * 12., G = abs(fract(px / 48. + .5) - .5) * 48., c = abs(px - uPointer * uResolution);

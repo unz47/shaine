@@ -1,7 +1,7 @@
 // @name liquid
 // @description Blobs that merge with the pointer
 // @animate always
-// @press ripple
+// @press swirl
 vec4 surface(vec2 uv) {
   vec2 px = uv * uResolution;
   float sum = 0., t = uTime * (.35 + 1.1 * uLoading), m = uResolution.y;

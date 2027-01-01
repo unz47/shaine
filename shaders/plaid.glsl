@@ -1,7 +1,7 @@
 // @name plaid
 // @description Tartan cloth in one color
 // @animate active
-// @press dent
+// @press kaleido
 vec4 surface(vec2 uv) {
   vec2 px = uv * uResolution;
   float near = smoothstep(90., 0., distance(px, uPointer * uResolution)) * uHover;

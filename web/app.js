@@ -65,11 +65,13 @@ $all("#kinds button").forEach((b, i, all) => {
   b.onclick = () => { all.forEach(x => x.setAttribute("aria-pressed", x === b)); [...$("grid").children].forEach(d => d.hidden = !!b.dataset.g && d.dataset.g !== b.dataset.g); };
 });
 
-// ---- press feel ----
-[["knit", "dent", "沈む", "布、革、雪など。指の下で沈んで、弾んで戻ります。"], ["liquid", "ripple", "広がる", "水、光、煙など。波が広がって、下の模様を揺らします。"], ["glass", "click", "返る", "石、金属、画面など。硬く、短く返ります。"]].forEach(([n, press, word, text]) => {
+// ---- press effects ----
+[["petals", "bloom", "にじんで咲く"], ["glass", "shatter", "割れて散る"], ["water", "swirl", "渦を巻く"], ["neon", "chroma", "光が分かれる"],
+  ["vinyl", "moire", "干渉する"], ["velvet", "kaleido", "万華鏡が開く"], ["stripes", "slice", "ずれて滑る"], ["ember", "burst", "弾けて飛ぶ"],
+  ["contour", "topo", "地形が立つ"], ["pixel", "bauhaus", "図形がめくれる"], ["honey", "melt", "溶けて垂れる"], ["bubbles", "lens", "しずくが膨らむ"]].forEach(([n, press, word]) => {
   const d = document.createElement("div");
-  d.innerHTML = `<div class="panel"><button class="x">押してみる</button></div><p><b>${word}</b>${text}<br><code>shaine-press="${press}"</code></p>`;
-  dress(d.querySelector(".x"), looks.find(l => l[0] === n)); $("feel").append(d);
+  d.innerHTML = `<div class="panel"><button class="x">押してみる</button></div><p><b>${word}</b><code>${press}</code><i data-since="0.5">次の版で追加</i></p>`;
+  const b = d.querySelector(".x"); dress(b, looks.find(l => l[0] === n)); b.setAttribute("shaine-press", press); $("feel").append(d);
 });
 
 // Until someone touches it, a ghost pointer strolls over the button and the texture changes

@@ -1,7 +1,7 @@
 // @name shimmer
 // @description A single glint that crosses on hover and repeats while loading
 // @animate active
-// @press click
+// @press chroma
 vec4 surface(vec2 uv) {
   vec2 px = uv * uResolution;
   float x = (px.x + px.y * .6) / (uResolution.x + uResolution.y * .6);

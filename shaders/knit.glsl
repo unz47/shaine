@@ -1,7 +1,7 @@
 // @name knit
 // @description Knitted stitches that stretch under the pointer
 // @animate active
-// @press dent
+// @press swirl
 vec4 surface(vec2 uv) {
   vec2 px = uv * uResolution;
   vec2 d = px - uPointer * uResolution; px -= d * .3 * exp(-dot(d, d) / 1100.) * uHover;

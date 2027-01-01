@@ -1,7 +1,7 @@
 // @name sand
 // @description Wind ripples in sand. The pointer leaves a dent
 // @animate active
-// @press ripple
+// @press topo
 vec4 surface(vec2 uv) {
   vec2 px = uv * uResolution;
   vec2 d = px - uPointer * uResolution; float dent = exp(-dot(d, d) / 800.) * uHover;

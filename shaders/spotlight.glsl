@@ -1,7 +1,7 @@
 // @name spotlight
 // @description A soft light that follows the pointer. The quietest one, for cards and lists
 // @animate active
-// @press click
+// @press chroma
 vec4 surface(vec2 uv) {
   vec2 px = uv * uResolution;
   float d = distance(px, uPointer * uResolution), e = edge(uv);

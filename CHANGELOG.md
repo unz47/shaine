@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+- Twelve new press effects: bloom, shatter, swirl, chroma, moire, kaleido, slice, burst, topo, bauhaus, melt, lens. Every bundled shader now uses one of them, except confetti, which has its own
+- Their colors are derived from the component's own color
+- `dent`, `ripple` and `click` are still there for quieter components. The default for shaders without `@press` is now `chroma`
+
 ## 0.4.0
 
 - Press feel for every shader, your own included: `@press dent | ripple | click | none` in the header, or `shaine-press` on a component. The texture bends around the pressed point and springs back

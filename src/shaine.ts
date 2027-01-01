@@ -10,10 +10,10 @@
  * - Nothing is drawn while nothing moves (except with @animate always).
  */
 
+import { EFFECTS, KIT, type Press } from "./press";
+export type { Press };
+
 export type Animate = "active" | "always";
-/** How the surface answers a press: soft, liquid, hard, or not at all. */
-export type Press = "dent" | "ripple" | "click" | "none";
-const PRESS: Press[] = ["none", "dent", "ripple", "click"];
 export interface Param { name: string; default: number; min: number; max: number; description: string }
 /** A state of your own: u<Name> eases to 1 while the component matches the selector. */
 export interface CustomState { name: string; selector: string }
@@ -58,7 +58,7 @@ uniform vec2 uPointer;      // pointer, 0..1, origin top left
 uniform vec3 uTap;          // xy = last press (0..1), z = seconds since
 uniform float uHover, uFocus, uPress, uLoading, uError, uDisabled;
 uniform vec3 uColor, uDanger, uInk, uBase;
-uniform float uGuard, uPush, uFeel;
+uniform float uGuard, uPush;
 out vec4 shaineOut;
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
@@ -82,31 +82,17 @@ vec3 shaineLegible(vec3 c){
 }
 void main(){
   vec2 uv = gl_FragCoord.xy / (uResolution * uDpr); uv.y = 1. - uv.y;
-  // Press: bend the texture itself around the pressed point, then add a little light
-  vec2 at = uv * uResolution, d = at - uTap.xy * uResolution; float r = length(d) + .01, age = uTap.z, lit = 0.;
-  if (uFeel > 2.5) { // click: the whole face drops a step, a thin fast ring runs outward
-    at += (at - .5 * uResolution) * .07 * uPush;
-    float ring = exp(-pow(abs(r - age * 420.) / 7., 2.)) * exp(-age * 6.);
-    at += d / r * ring * 5.;
-    lit = ring * .5 + smoothstep(7., 0., edge(uv)) * max(uPush, 0.) * .4;
-  } else if (uFeel > 1.5) { // ripple: waves travel out and refract what is under them
-    float far = r - age * 210., w = exp(-far * far / 900.) * exp(-age * 2.1);
-    at += d / r * sin(far / 6.) * w * 9.;
-    lit = max(cos(far / 6.), 0.) * w * .45;
-  } else if (uFeel > .5) { // dent: sinks under the finger and springs back
-    float s = clamp(uResolution.y * .75, 26., 70.), k = exp(-r * r / (s * s));
-    at += d * k * uPush * 1.1;
-    lit = (k * .22 + exp(-pow(abs(r - s * 1.15) / (s * .22), 2.)) * .2) * uPush;
-  }
-  vec4 c = clamp(surface(at / uResolution), 0., 1.);
-  float add = clamp(lit, 0., 1.) * (1. - c.a), all = c.a + add;
-  if (all > 0.) c = vec4(mix(c.rgb, mix(uColor, uDanger, uError), add / all), all);
+  vec2 at = uv * uResolution, d = at - uTap.xy * uResolution;
+  vec4 c = uTap.z > 2. ? over(S(at), uColor, .14*uPush*min((uTap.z - 2.)*3., 1.)) : // long hold, or reduced motion
+    clamp(pressed(at, d, length(d) + .01, uTap.z), 0., 1.);
   if (uGuard > .5) c.rgb = shaineLegible(c.rgb);
   c.a *= 1. - .7 * uDisabled;
   shaineOut = vec4(c.rgb * c.a, c.a);
 }`;
 
 const STATE = /^[ \t]*\/\/[ \t]*@state[ \t]+([a-z][a-z0-9]*)[ \t]+(\S.*)$/gm;
+
+const isPress = (n?: string | null): n is Press => !!n && Object.hasOwn(EFFECTS, n);
 
 /** Read name, description and parameters from the header comments. */
 export function parse(source: string): ShaderInfo {
@@ -121,12 +107,12 @@ export function parse(source: string): ShaderInfo {
     name: tag("name") ?? "untitled",
     description: tag("description") ?? "",
     animate: tag("animate") === "always" ? "always" : "active",
-    press: PRESS.includes(tag("press") as Press) ? tag("press") as Press : "dent",
+    press: isPress(tag("press")) ? tag("press") as Press : "chroma",
     params, states, source,
   };
 }
 
-interface Compiled { built: boolean; info: ShaderInfo; program?: WebGLProgram; loc: Map<string, WebGLUniformLocation | null>; errors: CheckResult["errors"] }
+interface Compiled { built: boolean; /** The same shader with another press effect. */ other: Map<Press, Compiled>; info: ShaderInfo; program?: WebGLProgram; loc: Map<string, WebGLUniformLocation | null>; errors: CheckResult["errors"] }
 interface Inst {
   el: HTMLElement; surface: HTMLElement; canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D;
   shader: string; now: Record<string, number>; goal: Record<string, number>;
@@ -174,9 +160,9 @@ export class Shaine {
     this.build(c);
     const old = this.shaders.get(c.info.name);
     if (!c.errors.length || !old) {
-      if (old?.program) this.gl?.deleteProgram(old.program);
+      if (old?.program) this.drop(old);
       this.shaders.set(c.info.name, c);
-    } else if (c.program) this.gl?.deleteProgram(c.program);
+    } else if (c.program) this.drop(c);
     if (c.errors.length && c.built) console.warn(`[shaine] "${c.info.name}"`, c.errors);
     this.items.forEach(i => { if (i.shader === c.info.name) i.read(); });
     return { ok: !c.errors.length, errors: c.errors, info: c.info };
@@ -185,7 +171,7 @@ export class Shaine {
   /** Compile without registering. Line numbers match the given source. */
   check(source: string): CheckResult {
     const c = this.build(this.prepare(source), true);
-    if (c.program) this.gl?.deleteProgram(c.program);
+    if (c.program) this.drop(c);
     return { ok: !c.errors.length, errors: c.errors, info: c.info };
   }
 
@@ -394,7 +380,7 @@ export class Shaine {
   /** Read the header and find the mistakes that need no GPU. */
   private prepare(source: string): Compiled {
     const info = parse(source);
-    const out: Compiled = { built: false, info, loc: new Map(), errors: [] };
+    const out: Compiled = { built: false, other: new Map(), info, loc: new Map(), errors: [] };
     if (!/\bvec4\s+surface\s*\(/.test(source)) {
       out.errors.push({ line: 1, message: "define vec4 surface(vec2 uv)" });
       return out;
@@ -417,7 +403,7 @@ export class Shaine {
     const params = info.params.map(p => `uniform float ${p.name};`).concat(info.states.map(c => `uniform float u${cap(c.name)};`)).join("\n");
     const make = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
     const vs = make(gl.VERTEX_SHADER, VERT);
-    const fs = make(gl.FRAGMENT_SHADER, `${PRELUDE}${params}\n#line 1\n${info.source}\n${POSTLUDE}`);
+    const fs = make(gl.FRAGMENT_SHADER, `${PRELUDE}${params}\n#line 1\n${info.source}\n${KIT}vec4 pressed(vec2 at, vec2 d, float r, float T){ ${EFFECTS[info.press]} }\n${POSTLUDE}`);
     const program = gl.createProgram()!;
     gl.attachShader(program, vs); gl.attachShader(program, fs);
     gl.bindAttribLocation(program, 0, "p");
@@ -432,6 +418,8 @@ export class Shaine {
     if (out.errors.length && !quiet && this.shaders.get(info.name) === out) console.warn(`[shaine] "${info.name}"`, out.errors);
     return out;
   }
+
+  private drop(c: Compiled) { for (const x of [c, ...c.other.values()]) if (x.program) this.gl?.deleteProgram(x.program); }
 
   private wake(i?: Inst) { if (!i) return; i.awake = true; if (!this.raf) { this.last = 0; this.raf = requestAnimationFrame(this.frame); } }
   private wakeAll() { this.items.forEach(i => this.wake(i)); }
@@ -493,7 +481,12 @@ export class Shaine {
   }
 
   private draw(i: Inst) {
-    const sh = this.shaders.get(i.shader), gl = this.context();
+    const base = this.shaders.get(i.shader), gl = this.context(), feel = attr(i.el, "-press");
+    let sh = base;
+    if (base && isPress(feel) && feel !== base.info.press) {
+      sh = base.other.get(feel);
+      if (!sh) base.other.set(feel, sh = { ...base, built: false, program: undefined, info: { ...base.info, press: feel }, loc: new Map(), errors: [...base.errors], other: new Map() });
+    }
     const dpr = Math.min(devicePixelRatio || 1, 2);
     const w = Math.round(i.w * dpr), h = Math.round(i.h * dpr);
     if (!w || !h) return;
@@ -513,8 +506,6 @@ export class Shaine {
     gl.uniform1f(u("uSeed"), i.seed);
     gl.uniform1f(u("uRadius"), i.radius);
     gl.uniform1f(u("uPush"), i.push);
-    const feel = PRESS.indexOf(attr(i.el, "-press") as Press);
-    gl.uniform1f(u("uFeel"), feel < 0 ? PRESS.indexOf(sh.info.press) : feel);
     // over an input, multiply/screen blending protects the text
     gl.uniform1f(u("uGuard"), attr(i.el, "-contrast") === "off" || VOID.has(i.surface.tagName) ? 0 : 1);
     gl.uniform2f(u("uPointer"), i.pointer[0], i.pointer[1]);

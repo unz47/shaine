@@ -1,7 +1,7 @@
 // @name stars
 // @description Stars that twinkle, with the odd bright glint
 // @animate always
-// @press ripple
+// @press swirl
 vec4 surface(vec2 uv) {
   vec2 px = uv * uResolution;
   float s = 0.;

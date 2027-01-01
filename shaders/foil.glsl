@@ -1,7 +1,7 @@
 // @name foil
 // @description Crumpled foil that catches the light
 // @animate active
-// @press dent
+// @press shatter
 // x = nearest, y = second nearest distance, z = random tone of the cell
 vec3 cells(vec2 p) {
   vec2 g = floor(p), f = fract(p); vec3 r = vec3(9.);

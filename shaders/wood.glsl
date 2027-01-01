@@ -1,7 +1,7 @@
 // @name wood
 // @description Planed wood grain. For cards and calm buttons
 // @animate active
-// @press click
+// @press swirl
 vec4 surface(vec2 uv) {
   vec2 px = uv * uResolution;
   float near = smoothstep(90., 0., distance(px, uPointer * uResolution)) * uHover;

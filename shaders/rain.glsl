@@ -1,7 +1,7 @@
 // @name rain
 // @description Drops sliding down a window. The pointer wipes them away
 // @animate always
-// @press ripple
+// @press chroma
 vec4 surface(vec2 uv) {
   vec2 px = uv * uResolution;
   float a = 0.;

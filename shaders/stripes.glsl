@@ -1,7 +1,7 @@
 // @name stripes
 // @description Diagonal candy stripes that roll while loading
 // @animate active
-// @press click
+// @press slice
 vec4 surface(vec2 uv) {
   vec2 px = uv * uResolution;
   float near = smoothstep(70., 0., distance(px, uPointer * uResolution)) * uHover;

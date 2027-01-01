@@ -1,7 +1,7 @@
 // @name equalizer
 // @description Level meters that move like music
 // @animate always
-// @press click
+// @press bauhaus
 vec4 surface(vec2 uv) {
   vec2 px = uv * uResolution;
   float w = 9., c = floor(px.x / w), x = abs(fract(px.x / w) - .5), r = hash(vec2(c, 2.) + floor(uSeed));

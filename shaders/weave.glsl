@@ -1,6 +1,6 @@
 // @name weave
 // @description Woven cloth. Dents under the pointer, frays on error. For calm texture
-// @press dent
+// @press bauhaus
 // @param thread 5 3 12 thread width in px
 vec4 surface(vec2 uv) {
   vec2 px = uv * uResolution;

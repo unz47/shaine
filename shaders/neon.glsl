@@ -1,7 +1,7 @@
 // @name neon
 // @description A neon tube along the border
 // @animate active
-// @press click
+// @press chroma
 vec4 surface(vec2 uv){
   float e=edge(uv); float tube=exp(-pow(abs((e-5.)/1.6),2.)), halo=exp(-abs(e-5.)/7.)*.45;
   float ang=atan(uv.y-.5,uv.x-.5)/6.283+.5; float run=mix(1.,smoothstep(.45,.0,abs(fract(ang-uTime*.6)-.5)),uLoading);

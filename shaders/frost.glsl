@@ -1,7 +1,7 @@
 // @name frost
 // @description Frost creeping in from the edges
 // @animate active
-// @press click
+// @press shatter
 vec4 surface(vec2 uv){
   vec2 px=uv*uResolution; float e=edge(uv);
   float cr=1.-abs(2.*fbm(px/9.+uSeed)-1.); cr=pow(cr,3.);
